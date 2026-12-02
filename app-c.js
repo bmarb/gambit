@@ -48,7 +48,7 @@ function showView(name) {
   currentView = name;
   $$('.view').forEach(v => v.classList.toggle('on', v.id === 'view-' + name));
   $$('.nav button').forEach(b => b.classList.toggle('on', b.dataset.view === name));
-  if (name === 'home') { renderHome(); demoStart(); } else { demoStop(); clearModes(); }
+  if (name === 'home') { renderHome(); demoStart(); if (typeof renderPuzzleBanner === 'function') renderPuzzleBanner(); } else { demoStop(); clearModes(); }
   if (name === 'ranks') loadRanks();
   if (name === 'settings') renderSettings();
   window.scrollTo({ top: 0, behavior: 'instant' in document.body.style ? 'instant' : 'auto' });

@@ -38,7 +38,7 @@ function commit(m) {
   scrollMoves();
 
   if (G.mode === 'online') { pushMove(); if (st.over) showGameOver(); }
-  else if (st.over) showGameOver();
+  else if (st.over && G.mode !== 'puzzle') showGameOver();
   else if (G.mode === 'ai' && ns.turn !== G.myColor) scheduleAI();
   if (G.mode === 'ai' && !st.over) botReact(s, m, st);
 }
@@ -105,6 +105,7 @@ function botReact(before, m, st) {
 
 function undoMove() {
   if (G.mode === 'online') { toast('Moves cannot be taken back in an online game'); return; }
+  if (G.mode === 'puzzle') return;
   if (!G.moves.length) return;
   if (G.over && G.over.reason === 'time') { toast('Out of time — start a new game'); return; }
   const back = (G.mode === 'ai' && G.hist.length > 2 && live().turn === G.myColor) ? 2 : 1;
@@ -272,6 +273,7 @@ function renderPanel() {
     box.appendChild(tb);
   }
   $('#btnlive').style.display = atLive() ? 'none' : '';
+  if (typeof renderPuzzlePanel === 'function') renderPuzzlePanel();
 }
 
 function scrollMoves() {
@@ -299,6 +301,7 @@ const nameCache = {}, ratingCache = {};
 
 function playerName(colour) {
   if (G.mode === 'local') return colour === 'w' ? 'White' : 'Black';
+  if (G.mode === 'puzzle') return colour === G.myColor ? 'You' : 'Puzzle';
   if (G.mode === 'ai') {
     const bot = currentBot();
     return colour === G.myColor ? 'You' : (bot ? bot.name : 'Computer');
@@ -771,6 +774,7 @@ function leaveGame() {
   if (unsubGame) { unsubGame(); unsubGame = null; }
   closeOverlays();
   botQuiet();
+  G.puzzle = null;
   G.online = null; G.spectating = false; G.pushing = false;
 }
 
@@ -802,6 +806,7 @@ function startAI(colour) {
 }
 function startSame() {
   if (G.mode === 'ai') startAI(G.myColor);
+  else if (G.mode === 'puzzle' && G.puzzle) startPuzzle(G.puzzle.p);
   else if (G.mode === 'local') startLocal();
   else showView('home');
 }

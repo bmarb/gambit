@@ -26,6 +26,36 @@
     return b;
   }
 
+  /* A position from FEN notation (used for puzzles). Returns null if the
+     text isn't a usable position. Index 0 is a8, as everywhere else here. */
+  function fromFen(fen) {
+    const parts = String(fen || '').trim().split(/\s+/);
+    if (parts.length < 2) return null;
+    const rows = parts[0].split('/');
+    if (rows.length !== 8) return null;
+    const board = new Array(64).fill(null);
+    for (let r = 0; r < 8; r++) {
+      let f = 0;
+      for (const ch of rows[r]) {
+        if (/[1-8]/.test(ch)) { f += Number(ch); continue; }
+        if (!/[pnbrqkPNBRQK]/.test(ch) || f > 7) return null;
+        board[r * 8 + f] = (ch === ch.toUpperCase() ? 'w' : 'b') + ch.toUpperCase();
+        f++;
+      }
+      if (f !== 8) return null;
+    }
+    const turn = parts[1] === 'b' ? 'b' : 'w';
+    const c = parts[2] || '-';
+    const ep = parts[3] && parts[3] !== '-'
+      ? FILES.indexOf(parts[3][0]) + (8 - Number(parts[3][1])) * 8 : -1;
+    return {
+      board, turn,
+      castle: { wk: c.includes('K'), wq: c.includes('Q'), bk: c.includes('k'), bq: c.includes('q') },
+      ep: ep >= 0 && ep < 64 ? ep : -1,
+      half: Number(parts[4]) || 0, full: Number(parts[5]) || 1
+    };
+  }
+
   function newGame() {
     return {
       board: initialBoard(), turn: 'w',
@@ -408,7 +438,7 @@
   }
 
   const api = {
-    FILES, newGame, cloneState, initialBoard, sqName, other,
+    FILES, newGame, fromFen, cloneState, initialBoard, sqName, other,
     genPseudo, legalMoves, makeMove, moveFor, san, inCheck, kingSq,
     attacked, statusOf, positionKey, evaluate, qeval, bestMove, botMove, perft
   };

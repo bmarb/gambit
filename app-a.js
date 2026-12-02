@@ -478,6 +478,7 @@ function myTurn() {
   if (G.over || !atLive()) return false;
   const s = live();
   if (G.mode === 'local') return true;
+  if (G.mode === 'puzzle') return s.turn === G.myColor && !!G.puzzle && !G.puzzle.done && !G.puzzle.busy;
   if (G.mode === 'ai') return s.turn === G.myColor && !G.aiThinking;
   if (G.mode === 'online') {
     if (G.spectating) return false;
@@ -543,7 +544,12 @@ function tryMove(from, to) {
   const opts = G.legal.filter(m => m.from === from && m.to === to);
   if (!opts.length) return;
   if (opts.length > 1 && opts[0].promo) { askPromotion(from, to, opts); return; }
-  commit(opts[0]);
+  playerMove(opts[0]);
+}
+/* A move made by the person at this screen (puzzles check it first). */
+function playerMove(m) {
+  if (G.mode === 'puzzle' && typeof puzzlePlayerMove === 'function') puzzlePlayerMove(m);
+  else commit(m);
 }
 
 function askPromotion(from, to, opts) {
@@ -560,7 +566,7 @@ function askPromotion(from, to, opts) {
     b.onclick = () => {
       wrap.remove();
       const m = opts.find(o => o.promo === t);
-      if (m) commit(m);
+      if (m) playerMove(m);
     };
     inner.appendChild(b);
   });

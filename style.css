@@ -576,3 +576,17 @@ html[data-bglight] .statpill.gold b{color:#8a6210}
   font-size:13.5px;line-height:1.4;background:#f6efdd;color:#2a2016;box-shadow:0 8px 22px rgba(0,0,0,.38)}
 html[data-skin="midnight"] .botsay .saytext{background:#e8eefb;color:#141a26}
 @media (prefers-reduced-motion:reduce){.botsay{transition:none}.botcard{transition:none}}
+
+/* ---------------- daily puzzle ---------------- */
+.puzzlebanner{display:flex;align-items:center;gap:14px;width:100%;margin:0 0 16px;padding:14px 16px;
+  border-radius:16px;border:1px solid var(--line);background:var(--panel);color:var(--txt);
+  font:inherit;text-align:left;cursor:pointer;transition:border-color .15s,transform .15s}
+.puzzlebanner:hover{transform:translateY(-1px);border-color:var(--line2)}
+.puzzlebanner:focus-visible{outline:2px solid #d9a441;outline-offset:2px}
+.puzzlebanner .ico{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;flex:none}
+.puzzlebanner .pbtext{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+.puzzlebanner .pbtext strong{font-size:15px}
+.puzzlebanner .pbtext span{color:var(--txt2);font-size:13px;line-height:1.4}
+.puzzlebanner .pbstreak{font-weight:700;font-variant-numeric:tabular-nums;color:#e5bd63;white-space:nowrap}
+.puzzlebanner .pbgo{pointer-events:none;flex:none}
+#puzzlebox .btn:disabled{opacity:.45;cursor:default}
