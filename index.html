@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="walnut">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gambit — Free Online Chess, Play Friends or the Computer</title>
+<meta name="description" content="Gambit — a free online chess site. Play a friend with a four-character code, take on the computer at four strengths, or play two-up on one screen. No account needed.">
+<link rel="canonical" href="https://gambetchess.com/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Gambit Chess">
+<meta property="og:title" content="Gambit — free online chess">
+<meta property="og:description" content="Play a friend with a code, take on the computer, or share one screen. Free, nothing to install.">
+<meta property="og:url" content="https://gambetchess.com/">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="preview.png">
+<meta property="og:image" content="https://gambetchess.com/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Gambit — a chess board mid-game beside the words Your move.">
+<meta name="twitter:image" content="https://gambetchess.com/preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="robots" content="index,follow">
+<meta name="theme-color" content="#0c0f14">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <button class="brand" id="brand"><span class="mark">&#9816;</span>Gambit</button>
+  <nav class="nav">
+    <button data-view="home" class="on">Play</button>
+    <button data-view="ranks">Rankings</button>
+    <button data-view="settings">Settings</button>
+  </nav>
+  <span class="spacer"></span>
+  <div class="whoami" id="whoami"></div>
+</header>
+
+<main class="wrap">
+
+  <!-- ============ HOME ============ -->
+  <section class="view on" id="view-home">
+    <div class="hero">
+      <div class="herotext">
+        <span class="eyebrow">Free &middot; nothing to install</span>
+        <h1>Your move.</h1>
+        <p>Play a friend with a four-character code, take on the computer, or share one screen.
+           Online games are rated.</p>
+        <div class="row">
+          <button class="btn primary big" id="herostart">Play a friend</button>
+          <button class="btn ghost big" id="herorank">See the rankings</button>
+        </div>
+        <div id="mystats" class="statstrip"></div>
+      </div>
+      <div class="heroboard">
+        <div class="demoframe">
+          <div class="demoboard" id="demoboard"></div>
+          <div class="demopieces" id="demopieces"></div>
+        </div>
+        <div class="democap">
+          <span id="demoname">L&eacute;gal's Mate &middot; Paris, 1750</span>
+          <span id="demomove"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid3" style="margin-bottom:16px">
+      <button class="mode" id="m-online">
+        <span class="ico"><svg class="modeico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.1 2.9-4.8 5.5-4.8s4.9 1.7 5.5 4.8"/><path d="M16.5 5.6a3.2 3.2 0 0 1 0 6.2M17.5 14.6c2 .5 3.4 2.1 3.9 4.4"/></svg></span>
+        <strong>Play a friend online</strong>
+        <span>Get a code to send them. Rated.</span>
+      </button>
+      <button class="mode" id="m-ai">
+        <span class="ico"><svg class="modeico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="7.5" width="16" height="11" rx="3"/><path d="M12 3.2v4.3M8.5 12.6h.01M15.5 12.6h.01M9.5 15.8h5"/></svg></span>
+        <strong>Play the computer</strong>
+        <span>Four strengths. Unrated.</span>
+      </button>
+      <button class="mode" id="m-local">
+        <span class="ico"><svg class="modeico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M12 3.5v17M3.5 12h17" opacity=".55"/><rect x="3.5" y="3.5" width="8.5" height="8.5" fill="currentColor" opacity=".18" stroke="none"/><rect x="12" y="12" width="8.5" height="8.5" fill="currentColor" opacity=".18" stroke="none"/></svg></span>
+        <strong>Two players, one screen</strong>
+        <span>Pass the device back and forth.</span>
+      </button>
+    </div>
+
+    <div class="row pickrow" id="onlinepick">
+      <span class="muted tiny">You play as:</span>
+      <button class="btn sm" data-colour="w">White</button>
+      <button class="btn sm" data-colour="b">Black</button>
+      <button class="btn sm primary" data-colour="random">Random</button>
+      <span class="tcsep"></span>
+      <span class="row" id="tcpick"></span>
+    </div>
+    <div class="row pickrow" id="aipick">
+      <span class="muted tiny">You play as:</span>
+      <button class="btn sm" data-colour="w">White</button>
+      <button class="btn sm" data-colour="b">Black</button>
+      <button class="btn sm primary" data-colour="random">Random</button>
+      <span class="hint">Strength is set in Settings.</span>
+    </div>
+
+    <div class="grid3" style="grid-template-columns:1fr 1fr 1.3fr;margin-top:16px;align-items:start">
+      <div class="card goldcard">
+        <h3 style="margin-bottom:10px">Create a game</h3>
+        <button class="btn primary" id="createbtn" style="width:100%">Create &amp; get a code</button>
+        <p class="hint" style="margin:12px 0 0">
+          <span id="createmeta"></span><br>
+          <button class="btn sm ghost" id="createopts" style="padding:2px 8px;margin-top:7px">Change</button>
+        </p>
+      </div>
+      <div class="card goldcard">
+        <h3 style="margin-bottom:10px">Join a game</h3>
+        <div class="row">
+          <input id="joininput" class="sel" placeholder="CODE" maxlength="4" autocomplete="off"
+                 style="width:110px;letter-spacing:.2em;text-transform:uppercase;font-weight:700;text-align:center">
+          <button class="btn primary" id="joinbtn">Join</button>
+        </div>
+        <p class="hint" style="margin:12px 0 0">Four characters from your friend's screen.</p>
+        <div id="resume" style="display:none;margin-top:12px">
+          <div class="sep"></div>
+          <div class="row">
+            <span class="tiny muted">Last game <strong id="resumecode"></strong></span>
+            <button class="btn sm ghost" id="resumebtn">Resume</button>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="row" style="justify-content:space-between;margin-bottom:6px">
+          <h3>Open games</h3>
+          <button class="btn sm ghost" id="refreshlobby">Refresh</button>
+        </div>
+        <div id="lobby"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ GAME ============ -->
+  <section class="view" id="view-game">
+    <div class="gamewrap">
+      <div class="boardcol">
+        <div class="pstrip" id="ptop"></div>
+        <div class="boardshell" id="boardshell">
+          <div class="board" id="board"></div>
+          <div class="pieces" id="pieces"></div>
+          <div id="overlays"></div>
+        </div>
+        <div class="pstrip bottom" id="pbot"></div>
+        <div id="confirmbar"></div>
+      </div>
+
+      <aside class="side">
+        <div class="card">
+          <div class="status" id="statusline"></div>
+          <div id="invite" style="display:none;margin-top:12px">
+            <div class="codebox">
+              <span class="code" id="invitecode">----</span>
+              <span class="spacer"></span>
+              <button class="btn sm" id="copycode">Copy code</button>
+            </div>
+            <p class="hint" style="margin:10px 0 0">Send this code to your friend, or send them
+              <button class="btn sm ghost" id="copylink" style="padding:2px 7px">this page's link</button>
+              and they can type it in.</p>
+          </div>
+          <div id="drawoffer" style="display:none;margin-top:12px">
+            <div class="notice">Your opponent offers a draw.
+              <div class="row" style="margin-top:9px">
+                <button class="btn sm primary" id="drawyes">Accept</button>
+                <button class="btn sm ghost" id="drawno">Decline</button>
+              </div>
+            </div>
+          </div>
+          <div id="rematchbox" style="display:none;margin-top:12px">
+            <div class="notice">Your opponent wants a rematch.
+              <div class="row" style="margin-top:9px">
+                <button class="btn sm primary" id="rematchjoin">Join rematch</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tabs">
+          <button data-tab="moves" class="on">Moves</button>
+          <button data-tab="game">Game</button>
+        </div>
+
+        <div class="card" id="tab-moves">
+          <div class="moves" id="movelist"></div>
+          <div class="row" style="margin-top:10px">
+            <button class="btn sm ghost" id="btnlive" style="display:none">Back to live</button>
+            <span class="hint">Click a move to look back. <span class="kbd">&larr;</span>
+              <span class="kbd">&rarr;</span> step through it.</span>
+          </div>
+        </div>
+
+        <div class="card" id="tab-game" style="display:none">
+          <div class="panelrow">
+            <button class="btn sm" id="btnflip">Flip board</button>
+            <button class="btn sm" id="btnundo">Take back</button>
+            <button class="btn sm" id="btnnew">New game</button>
+            <button class="btn sm ghost" id="copypgn">Copy notation</button>
+            <button class="btn sm danger" id="btnresign" style="display:none">Resign</button>
+            <button class="btn sm ghost" id="btndraw" style="display:none">Offer draw</button>
+            <button class="btn sm ghost" id="btnhome">Leave</button>
+          </div>
+          <div class="sep"></div>
+          <p class="hint" style="margin:0">Drag a piece or tap a square to move. <span class="kbd">F</span>
+            flips the board, <span class="kbd">U</span> takes a move back in offline games.</p>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ============ RANKINGS ============ -->
+  <section class="view" id="view-ranks">
+    <div style="margin-bottom:16px">
+      <h1 style="font-size:26px">Rankings</h1>
+      <p class="muted tiny" style="margin:4px 0 0">Everyone starts at 1200. Online games are rated with
+        the Elo system — beating a stronger player is worth more, and your first games move your rating
+        further while it settles.</p>
+    </div>
+    <div class="card" id="ranktable"></div>
+  </section>
+
+  <!-- ============ SETTINGS ============ -->
+  <section class="view" id="view-settings">
+    <h1 style="font-size:26px;margin-bottom:16px">Settings</h1>
+    <div class="card" style="margin-bottom:16px">
+      <h3 style="margin-bottom:12px">Site look</h3>
+      <div class="optgrid" id="skinopts"></div>
+      <p class="hint" style="margin:12px 0 0">Changes the whole page, not just the board.</p>
+    </div>
+    <div class="card" style="margin-bottom:16px">
+      <h3 style="margin-bottom:12px">Board colours</h3>
+      <div class="optgrid" id="themeopts"></div>
+    </div>
+    <div class="card" style="margin-bottom:16px">
+      <h3 style="margin-bottom:12px">Piece style</h3>
+      <div class="optgrid" id="pieceopts"></div>
+    </div>
+    <div class="card" style="margin-bottom:16px">
+      <h3 style="margin-bottom:12px">Computer strength</h3>
+      <select class="sel" id="ailevel" style="width:100%;max-width:420px"></select>
+    </div>
+    <div class="card">
+      <h3 style="margin-bottom:12px">Preferences</h3>
+      <div style="display:grid;gap:9px;max-width:460px" id="toggles"></div>
+      <p class="hint" style="margin:14px 0 0">These are kept in this browser only.</p>
+    </div>
+  </section>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<!-- Accounts (optional): until firebase-config.js is filled in these load and
+     switch themselves off, leaving per-browser profiles. SETUP.md has the steps. -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script src="accounts.js"></script>
+
+<!-- Games run browser-to-browser, signed in or not. -->
+<script src="cloud-p2p.js"></script>
+
+<script src="engine.js"></script>
+<script src="pieces.js"></script>
+<script src="app-a.js"></script>
+<script src="app-b.js"></script>
+<script src="app-c.js"></script>
+</body>
+</html>

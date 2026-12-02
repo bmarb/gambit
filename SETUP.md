@@ -1,0 +1,299 @@
+# Gambit — the self-hosted version
+
+Your site at **gambetchess.com** runs these files. Online play works
+**browser-to-browser**: nothing to sign up for, no keys to paste, no server.
+Two people open the site, one creates a game, the other joins with the code —
+and the moves travel directly between the two browsers.
+
+## Updating the site
+
+Drag this folder onto your site's dashboard at app.netlify.com. It replaces
+the live version in seconds.
+
+## What works, and what it costs you
+
+**Works:** the full rules, online games with a friend by code or link, clocks
+(3, 5 or 10 minutes, or 10+5, or untimed), a computer opponent at four
+strengths, two players on one screen, ratings, five piece styles and eight
+board colours, phones and desktops. If you leave the tab while it is your
+move, the title flashes and a chime plays. Reloading mid-game puts you back
+into it.
+
+**The trade-offs of having no server:**
+
+- **Both players must be on the page at once.** The code is a live address for
+  your browser, not a row in a database. Close the tab and the code dies.
+- **No public list of open games.** The code or the invite link is the way in.
+- **Reloading works, as long as your opponent stayed.** Your browser keeps the
+  position and steps back into the game; if the other person closed their tab
+  there is nobody left to play.
+- **Clocks rely on both computers' clocks being roughly right.** They are kept
+  in step through the shared game rather than a time server, so a machine whose
+  clock is badly wrong will show times that disagree by the same amount.
+- **Ratings are per browser.** Your record lives in your own browser and your
+  opponent's lives in theirs. The Rankings page shows you and the people you
+  have played — it is your own record, not a world ranking — and clearing your
+  browser data wipes it.
+- **A few networks block direct connections.** Some school and corporate
+  networks don't allow it, and there it simply won't connect.
+
+If you later want a permanent shared leaderboard, the Firebase route below
+gives you one. It needs a Google account and about ten minutes.
+
+---
+
+## Optional: accounts and a global leaderboard
+
+Without this, players are per-browser: a name they type, a rating that lives in
+that browser, and a Rankings page showing only people they have played. That is
+a perfectly good site and costs nothing.
+
+Switching accounts on adds Google sign-in, a rating that follows a player to any
+device they sign in on, and one global leaderboard everyone shares. Games still
+run browser-to-browser either way, so **a signed-in player and a guest can still
+play each other** — signing in only changes where your record is kept.
+
+It needs a Google account and about ten minutes. No card at any point.
+
+**1. Make a Firebase project.** Go to console.firebase.google.com, click
+**Create a project**, name it anything, and turn Google Analytics **off**. You
+will have to tick **I accept the Firebase terms** yourself.
+
+**2. Create the database.** Sidebar: **Firestore Database → Create database →
+Start in production mode →** nearest location **→ Enable**.
+
+**3. Turn on Google sign-in.** Sidebar: **Security → Authentication → Sign-in
+method →** enable the **Google** provider, pick a support email, save.
+
+**4. Paste these rules.** In **Firestore Database → Rules**, replace everything
+and press **Publish**. These are stricter than the old friends-only rules,
+because now each player has a real identity to check against:
+
+```
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /players/{uid} {
+      allow read: if request.auth != null;
+      allow write: if request.auth != null && request.auth.uid == uid;
+    }
+  }
+}
+```
+
+That means anyone signed in can see the leaderboard, and nobody can edit anyone
+else's rating but their own.
+
+**5. Copy your settings in.** Gear icon → **Project settings** → scroll to
+**Your apps** → click **`</>`** → register → copy the values from the
+`firebaseConfig` block into `firebase-config.js`, replacing each `PASTE_`.
+
+**6. Authorise your domain.** **Authentication → Settings → Authorised
+domains → Add domain →** `gambetchess.com`. Without this, sign-in is refused on
+the live site.
+
+**7. Re-publish.** Drag the folder onto Netlify again.
+
+Then a **Sign in** button appears at the top right of your site. Until step 5 is
+done it stays hidden and nothing breaks.
+
+### What signing in does and doesn't do
+
+- A player's rating follows them between phone and laptop.
+- The Rankings page becomes one board everyone shares.
+- Ratings are still calculated by the two players' browsers and posted to each
+  account, so this is honest-friends scoring, not a tamper-proof system. The
+  rules stop anyone editing *someone else's* rating; they can't stop a
+  determined person from editing their own.
+- Guests keep working exactly as before.
+
+---
+
+## Optional: Firebase (shared, permanent leaderboard)
+
+Only do this if you want ratings stored centrally rather than per browser.
+When you finish, open `index.html` and replace the `cloud-p2p.js` script line
+with these five lines:
+
+```html
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script src="cloud-firebase.js"></script>
+```
+
+### Part 1 — Firebase (the part that connects players)
+
+**1. Make a project**
+Go to <https://console.firebase.google.com> and sign in with a Google account.
+Click **Create a project**, give it any name (`gambit-chess` is fine), and turn
+**Google Analytics off** when it offers — you don't need it.
+
+**2. Turn on the database**
+In the left sidebar: **Build → Firestore Database → Create database**.
+Choose **Start in production mode** (you'll paste proper rules in a moment),
+pick the location closest to you, and click Enable.
+
+**3. Turn on anonymous sign-in**
+Left sidebar: **Security → Authentication**, then the **Sign-in method** tab, and enable the **Anonymous** provider.
+This gives every visitor an invisible account, so nobody has to register to play.
+
+**4. Paste the security rules**
+Back in **Firestore Database**, open the **Rules** tab, replace everything there
+with this, and press **Publish**:
+
+```
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // games anyone signed in can read and play
+    match /games/{code} {
+      allow read, write: if request.auth != null;
+    }
+
+    // ratings
+    match /players/{uid} {
+      allow read: if request.auth != null;
+      allow write: if request.auth != null;
+    }
+
+    // display names — you can only set your own
+    match /names/{uid} {
+      allow read: if request.auth != null;
+      allow write: if request.auth != null && request.auth.uid == uid;
+    }
+  }
+}
+```
+
+**5. Copy your settings into the site**
+Click the **gear icon → Project settings**. Scroll to **Your apps** and click the
+web icon **`</>`**. Give it a nickname, click **Register app**, and Firebase shows
+a block of code containing `const firebaseConfig = { apiKey: "...", ... }`.
+
+Open **`firebase-config.js`** from this folder in any text editor and replace the
+`PASTE_...` placeholders with the matching values from that block. Keep the quotes.
+
+Those values are *meant* to be public — they identify your project, they don't
+grant access. The rules you pasted in step 4 are what actually protect it.
+
+---
+
+## Part 2 — Putting the files online
+
+**1. Create the repository**
+Sign in at <https://github.com> (free). Click **+ → New repository**, name it
+`chess`, set it to **Public**, and create it.
+
+**2. Upload the files**
+On the new repository page click **uploading an existing file**, then drag in
+*everything in this folder*: `index.html`, `style.css`, `engine.js`, `pieces.js`,
+`app-a.js`, `app-b.js`, `app-c.js`, `cloud-firebase.js`, and your edited
+`firebase-config.js`. Click **Commit changes**.
+
+**3. Switch on Pages**
+Repository **Settings → Pages**. Under *Source* choose **Deploy from a branch**,
+branch **main**, folder **/ (root)**, and press **Save**.
+
+Wait a minute or two, then reload that page — it shows your address, something
+like `https://gambetchess.com/chess/`. That link is the site. Send it to
+anyone.
+
+**4. Allow your address in Firebase**
+Back in Firebase: **Authentication → Settings → Authorised domains → Add domain**,
+and add `gambetchess.com`. Without this, sign-in is refused on the live site.
+
+---
+
+## Checking it works
+
+1. Open your link. You'll be asked for a display name.
+2. Click **Play a friend online → Random**. You'll get a four-character code.
+3. Open the same link in a private/incognito window, enter a different name,
+   type the code into **Join**, and press Join.
+4. Make a move in one window — it should appear in the other within a second.
+
+If online play doesn't light up, open the browser console (F12) — the page prints
+a plain-language reason there, usually an unfilled value in `firebase-config.js`
+or the missing authorised domain from step 4.
+
+---
+
+## Part 3 — Getting it to show up in search (optional, also free)
+
+Only the self-hosted version can appear in search results. Do Parts 1 and 2 first.
+
+**1. Put your real address in three files.** Search for `gambetchess.com` in
+`index.html`, `robots.txt` and `sitemap.xml`, and replace every one with your actual
+GitHub Pages address. Getting this wrong is the usual reason a site never appears.
+
+**2. Register it with Google.** Go to <https://search.google.com/search-console>, sign
+in, and add your address as a **URL prefix** property. Google will ask you to prove you
+own it — choose the **HTML file** method, download the small file it gives you, upload
+it to your repository alongside `index.html`, and click Verify.
+
+**3. Hand Google your sitemap.** In Search Console, open **Sitemaps** in the left menu,
+enter `sitemap.xml`, and submit. Then open **URL Inspection**, paste your address, and
+click **Request indexing**.
+
+**4. Do the same at Bing** (five minutes, covers Bing, Yahoo and DuckDuckGo):
+<https://www.bing.com/webmasters>. It can import everything straight from Search Console.
+
+**What to expect, honestly.** Indexing a brand-new address usually takes one to four
+weeks. Being indexed means Google *knows about* your site — it does not mean people
+will find it by searching "chess". That word is one of the most contested on the
+internet, held by sites with millions of backlinks; a new page will not rank for it,
+and no amount of free SEO work changes that. What you can realistically expect is:
+
+- Searching your site's exact name finds it (give it a distinctive name — "Gambit"
+  alone is used by many chess sites; something like "Brady's Gambit Chess" is findable).
+- Searching `site:gambetchess.com` shows what Google has indexed.
+- Anyone you send the link to opens it instantly, with a proper title and description
+  in the preview.
+
+If the goal is friends playing your site, the link is the thing that works. Search
+listings are a nice extra, not the route.
+
+---
+
+## What this version does and doesn't do
+
+**It does:** full chess rules including castling, en passant, under-promotion,
+stalemate, the fifty-move rule, threefold repetition and insufficient material;
+online games with live moves; Elo ratings and a leaderboard; resign, draw offers
+and rematches; five piece styles, eight board colours; a computer opponent at
+four strengths; phones and desktops.
+
+**Be aware:**
+
+- **Identity is per browser.** Anonymous accounts live in the browser's storage.
+  If someone clears their data or switches device, they get a new identity and a
+  fresh 1200 rating. Adding real sign-in (Google, email) is a Firebase setting
+  plus a small code change if you ever want it.
+- **The rules are friendly, not hardened.** Any signed-in visitor can technically
+  write to any game or rating record. That's fine among friends; it is not
+  cheat-proof against someone determined. Tightening it means per-field rules or
+  moving the rating maths to Cloud Functions, which needs a paid plan.
+- **No clocks.** Games are untimed, and a player who walks away leaves the game
+  open.
+- **Free tier limits:** 50,000 reads and 20,000 writes a day. A game uses roughly
+  one write per move, so this is thousands of games a day — you will not get near
+  it with friends.
+- **The computer opponent is honest about its strength.** It looks a few moves
+  ahead with a simple material-and-position judgement. "Strong" will beat a
+  casual player; it is not engine-strength.
+
+---
+
+## Changing things
+
+- **Colours and layout** live in `style.css`. The board palettes are the
+  `[data-theme="..."]` lines near the top.
+- **Piece artwork** is `pieces.js` — all of it is drawn in the file, so you can
+  edit the shapes or add a style of your own to the `STYLES` list.
+- **Chess rules and the computer opponent** are `engine.js`, which has no
+  dependencies and can be tested on its own.
+- **Rating maths** is the `eloDelta` function in `app-b.js` (K-factor 40 for the
+  first 15 games, then 24).
