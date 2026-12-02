@@ -207,8 +207,8 @@ function renderHome() {
   } else if (cloudState !== 'on') {
     const p = document.createElement('div');
     p.className = 'statnote';
-    p.textContent = 'Sign in to Claude for a rating and online games. Playing on this screen, '
-      + 'and against the computer, needs no account at all.';
+    p.textContent = offlineText('Sign in to Claude for a rating and online games. Playing on this screen, '
+      + 'and against the computer, needs no account at all.', 'Online play could not connect, so ratings are paused. Playing on this screen, ' + 'and against the computer, still works.');
     box.appendChild(p);
   } else {
     const r = myStats || { rating:1200, wins:0, losses:0, draws:0, games:0 };
@@ -284,7 +284,7 @@ async function loadLobby() {
   if (cloudState !== 'on') {
     const e = document.createElement('div');
     e.className = 'empty';
-    e.textContent = cloudState === 'connecting' ? 'Connecting…' : 'Open games appear here once you are signed in.';
+    e.textContent = cloudState === 'connecting' ? 'Connecting…' : offlineText('Open games appear here once you are signed in.', 'Online play could not connect. Reload the page to try again.');
     box.appendChild(e);
     return;
   }
@@ -349,7 +349,7 @@ async function loadRanks() {
   if (cloudState !== 'on') {
     const e = document.createElement('div');
     e.className = 'empty';
-    e.textContent = cloudState === 'connecting' ? 'Connecting…' : 'Sign in to Claude to see the rankings.';
+    e.textContent = cloudState === 'connecting' ? 'Connecting…' : offlineText('Sign in to Claude to see the rankings.', 'Rankings appear once online play connects. Reload the page to try again.');
     box.appendChild(e); return;
   }
   const load = document.createElement('div');

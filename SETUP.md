@@ -1,14 +1,41 @@
 # Gambit — the self-hosted version
 
-Your site at **gambetchess.com** runs these files. Online play works
+Your site runs these files from GitHub Pages: the repository is
+**github.com/bmarb/gambit** and the site is **https://bmarb.github.io/gambit/**
+(or **gambetchess.com** once the domain points there). Online play works
 **browser-to-browser**: nothing to sign up for, no keys to paste, no server.
 Two people open the site, one creates a game, the other joins with the code —
 and the moves travel directly between the two browsers.
 
 ## Updating the site
 
-Drag this folder onto your site's dashboard at app.netlify.com. It replaces
-the live version in seconds.
+Commit your changes and push them to the `main` branch of the repository:
+
+```
+git add -A
+git commit -m "Describe the change"
+git push
+```
+
+GitHub Pages rebuilds the site automatically, usually within a minute. Without
+git, you can also open the repository on github.com, click **Add file →
+Upload files**, and drag the changed files in.
+
+After pushing, check that online play still works by opening the site in two
+different browsers (or a normal and a private window) and playing a move.
+
+## Pointing gambetchess.com at it
+
+1. In the repository, open **Settings → Pages → Custom domain**, enter
+   `gambetchess.com`, and save. GitHub adds a `CNAME` file to the repository.
+2. Where you bought the domain, change its DNS records to the ones GitHub
+   lists in its Pages docs under "Managing a custom domain" (four `A` records
+   for the bare domain, and a `CNAME` for `www` pointing to `bmarb.github.io`).
+   Remove the old Netlify records.
+3. Once GitHub shows the domain as verified, tick **Enforce HTTPS**.
+
+DNS changes can take up to a day to spread. Until then the site keeps working
+at https://bmarb.github.io/gambit/.
 
 ## What works, and what it costs you
 
@@ -89,10 +116,10 @@ else's rating but their own.
 `firebaseConfig` block into `firebase-config.js`, replacing each `PASTE_`.
 
 **6. Authorise your domain.** **Authentication → Settings → Authorised
-domains → Add domain →** `gambetchess.com`. Without this, sign-in is refused on
-the live site.
+domains → Add domain →** `bmarb.github.io`, and `gambetchess.com` too once the
+domain points at GitHub. Without this, sign-in is refused on the live site.
 
-**7. Re-publish.** Drag the folder onto Netlify again.
+**7. Re-publish.** Commit and push, as in *Updating the site* above.
 
 Then a **Sign in** button appears at the top right of your site. Until step 5 is
 done it stays hidden and nothing breaks.
@@ -183,27 +210,14 @@ grant access. The rules you pasted in step 4 are what actually protect it.
 
 ## Part 2 — Putting the files online
 
-**1. Create the repository**
-Sign in at <https://github.com> (free). Click **+ → New repository**, name it
-`chess`, set it to **Public**, and create it.
+The site is already on GitHub Pages (repository `bmarb/gambit`, deployed from
+the `main` branch, root folder). After editing `index.html` and
+`firebase-config.js`, push the change as in *Updating the site* at the top.
 
-**2. Upload the files**
-On the new repository page click **uploading an existing file**, then drag in
-*everything in this folder*: `index.html`, `style.css`, `engine.js`, `pieces.js`,
-`app-a.js`, `app-b.js`, `app-c.js`, `cloud-firebase.js`, and your edited
-`firebase-config.js`. Click **Commit changes**.
-
-**3. Switch on Pages**
-Repository **Settings → Pages**. Under *Source* choose **Deploy from a branch**,
-branch **main**, folder **/ (root)**, and press **Save**.
-
-Wait a minute or two, then reload that page — it shows your address, something
-like `https://gambetchess.com/chess/`. That link is the site. Send it to
-anyone.
-
-**4. Allow your address in Firebase**
+**Allow your address in Firebase**
 Back in Firebase: **Authentication → Settings → Authorised domains → Add domain**,
-and add `gambetchess.com`. Without this, sign-in is refused on the live site.
+and add `bmarb.github.io` (plus `gambetchess.com` once the domain points at
+GitHub). Without this, sign-in is refused on the live site.
 
 ---
 
@@ -276,8 +290,6 @@ four strengths; phones and desktops.
   write to any game or rating record. That's fine among friends; it is not
   cheat-proof against someone determined. Tightening it means per-field rules or
   moving the rating maths to Cloud Functions, which needs a paid plan.
-- **No clocks.** Games are untimed, and a player who walks away leaves the game
-  open.
 - **Free tier limits:** 50,000 reads and 20,000 writes a day. A game uses roughly
   one write per move, so this is thousands of games a day — you will not get near
   it with friends.

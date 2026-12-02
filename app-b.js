@@ -285,6 +285,11 @@ let DB = null, USER = null, MYID = null, CANWRITE = null;
 let unsubGame = null, unsubMe = null, cloudState = 'connecting';
 let myStats = null, ratingLock = false;
 
+/* The same app runs inside Claude and as a standalone site. Messages about
+   online play being unavailable should only mention Claude inside Claude. */
+const STANDALONE = typeof window !== 'undefined' && typeof window.CloudProvider === 'function';
+function offlineText(inClaude, onSite) { return STANDALONE ? onSite : inClaude; }
+
 async function initCloud() {
   const timer = setTimeout(() => { if (cloudState === 'connecting') { cloudState = 'offline'; renderHome(); renderWhoami(); } }, 10000);
   try {
@@ -411,7 +416,7 @@ function dbErr(e) {
 }
 
 async function createOnlineGame(choice) {
-  if (cloudState !== 'on') { toast('Online play needs you signed in to Claude'); return; }
+  if (cloudState !== 'on') { toast(offlineText('Online play needs you signed in to Claude', 'Online play could not connect. Check your connection and reload the page.')); return; }
   blip('ui');
   const colour = choice === 'random' ? (Math.random() < 0.5 ? 'w' : 'b') : choice;
   for (let attempt = 0; attempt < 6; attempt++) {
@@ -443,7 +448,7 @@ async function createOnlineGame(choice) {
 }
 
 async function joinByCode(raw) {
-  if (cloudState !== 'on') { toast('Online play needs you signed in to Claude'); return; }
+  if (cloudState !== 'on') { toast(offlineText('Online play needs you signed in to Claude', 'Online play could not connect. Check your connection and reload the page.')); return; }
   const code = String(raw || '').trim().toUpperCase();
   if (code.length !== 4) { toast('Game codes are 4 characters'); return; }
   let snap;
