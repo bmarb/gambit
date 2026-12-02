@@ -294,7 +294,7 @@
       limit: n => playersQuery(order, n),
       doc: id => playerDoc(id),
       async get() {
-        if (me.signedIn && window.Accounts) {
+        if (window.Accounts && window.Accounts.boardAvailable) {
           const global = await window.Accounts.leaderboard(lim || 25);
           if (global) {
             const docs = global.map(r => ({ id: r.id, exists: true, data: () => r,
@@ -360,9 +360,19 @@
     }
     if (acct) {
       me.id = acct.id;
-      me.name = acct.name;
       me.signedIn = true;
-      const remote = await window.Accounts.loadProfile();
+      let remote = await window.Accounts.loadProfile();      /* also picks up a saved nickname */
+      if (!window.Accounts.nick) {
+        /* first sign-in: reuse the nickname from this browser, or ask for one.
+           The Google account name is never shown publicly. */
+        let n = null;
+        try { n = localStorage.getItem('gambit.name'); } catch (e) {}
+        if (!n) n = await askName();
+        window.Accounts.setNick(n);
+        remote = await window.Accounts.loadProfile();
+      }
+      me.name = window.Accounts.nick;
+      try { localStorage.setItem('gambit.name', me.name); } catch (e) {}
       if (remote) storeSet('players/' + me.id, remote);     /* bring the record local */
     } else {
       try { me.name = localStorage.getItem('gambit.name'); } catch (e) {}

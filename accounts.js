@@ -12,6 +12,10 @@
 
 window.Accounts = (function () {
   let auth = null, fs = null, ready = false, user = null;
+  /* The name shown on the public leaderboard is the nickname the player
+     chose on this site, never their Google account name. */
+  let nick = null;
+  function cleanNick(n) { return String(n || '').replace(/\s+/g, ' ').trim().slice(0, 24) || 'Player'; }
   const listeners = new Set();
 
   function configured() {
@@ -48,11 +52,12 @@ window.Accounts = (function () {
     get available() { return configured() && ready; },
     current() {
       if (!user) return null;
-      return {
-        id: user.uid,
-        name: user.displayName || (user.email || 'Player').split('@')[0]
-      };
+      return { id: user.uid, name: nick || 'Player' };
     },
+    /* the leaderboard is readable by everyone, signed in or not */
+    get boardAvailable() { return !!fs; },
+    setNick(n) { nick = cleanNick(n); },
+    get nick() { return nick; },
     onChange(cb) { listeners.add(cb); return () => listeners.delete(cb); },
 
     async signIn() {
@@ -76,8 +81,13 @@ window.Accounts = (function () {
       if (!me || !fs) return null;
       try {
         const snap = await fs.doc('players/' + me.id).get();
-        if (snap.exists) return snap.data();
-        const fresh = { id: me.id, name: me.name, rating: 1200, wins: 0, losses: 0, draws: 0, games: 0 };
+        if (snap.exists) {
+          const d = snap.data();
+          if (d && d.name && !nick) nick = cleanNick(d.name);
+          return d;
+        }
+        if (!nick) return null;                   /* ask for a nickname first */
+        const fresh = { id: me.id, name: nick, rating: 1200, wins: 0, losses: 0, draws: 0, games: 0 };
         await fs.doc('players/' + me.id).set(fresh);
         return fresh;
       } catch (e) { return null; }
@@ -86,9 +96,13 @@ window.Accounts = (function () {
       const me = api.current();
       if (!me || !fs || !rec) return false;
       try {
-        await fs.doc('players/' + me.id).set(Object.assign({}, rec, {
-          id: me.id, name: me.name, updatedAt: Date.now()
-        }));
+        const out = {
+          id: me.id, name: me.name, updatedAt: Date.now(),
+          rating: Number(rec.rating) || 1200,
+          wins: Number(rec.wins) || 0, losses: Number(rec.losses) || 0,
+          draws: Number(rec.draws) || 0, games: Number(rec.games) || 0
+        };
+        await fs.doc('players/' + me.id).set(out);
         return true;
       } catch (e) { return false; }
     },

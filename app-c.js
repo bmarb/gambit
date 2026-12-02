@@ -337,7 +337,7 @@ async function loadLobby() {
 /* ---------------- leaderboard ---------------- */
 async function loadRanks() {
   const box = $('#ranktable');
-  const accountBoard = typeof signedIn === 'function' && signedIn();
+  const accountBoard = !!(window.Accounts && window.Accounts.boardAvailable);
   const localNote = window.CLOUD_KIND === 'p2p' && !accountBoard;
   box.innerHTML = '';
   if (cloudState !== 'on') {
@@ -366,8 +366,9 @@ async function loadRanks() {
     n.className = 'hint';
     n.style.cssText = 'margin:0 0 14px;padding:10px 12px;border-radius:10px;' +
       'background:#16211a;border:1px solid #2a4435;color:#bfe0cb';
-    n.textContent = 'Everyone who has played signed in, ranked together. Your place here '
-      + 'follows you to any device.';
+    n.textContent = signedIn()
+      ? 'The worldwide board: every signed-in player, ranked together. Your place here follows you to any device.'
+      : 'The worldwide board: every signed-in player, ranked together. Sign in (top right) to get your own place on it.';
     box.appendChild(n);
   }
   if (localNote) {
@@ -402,7 +403,7 @@ async function loadRanks() {
     c0.className = 'rank' + (i === 0 ? ' r1' : i === 1 ? ' r2' : i === 2 ? ' r3' : '');
     c0.textContent = String(i + 1);
     const c1 = document.createElement('td');
-    c1.textContent = r.id === MYID ? 'You' : (nameCache[r.id] || 'Player');
+    c1.textContent = r.id === MYID ? 'You' : (r.name || nameCache[r.id] || 'Player');
     c1.style.fontWeight = '600';
     const c2 = document.createElement('td');
     c2.className = 'rt'; c2.style.textAlign = 'right';
