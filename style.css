@@ -652,3 +652,12 @@ html[data-skin="midnight"] .botsay .saytext{background:#e8eefb;color:#141a26}
 #onlinepick{flex-direction:row;flex-wrap:wrap;align-items:stretch;gap:12px}
 .onlinehalf{flex:1 1 280px;min-width:0;padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--panel)}
 .onlinehalf h4{margin:0 0 10px;font-size:14px}
+
+/* Full screen toggle */
+.fsbtn{display:grid;place-items:center;width:34px;height:34px;border-radius:9px;color:var(--txt2);
+  transition:background .15s,color .15s;flex:none}
+.fsbtn[hidden]{display:none}
+.fsbtn:hover{background:var(--panel2);color:var(--txt)}
+.fsbtn .fs-off{display:none}
+body.isfull .fsbtn .fs-on{display:none}
+body.isfull .fsbtn .fs-off{display:block}
