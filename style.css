@@ -647,3 +647,4 @@ html[data-skin="midnight"] .botsay .saytext{background:#e8eefb;color:#141a26}
 #openingspick,#scenariospick{flex-direction:column;align-items:stretch;gap:10px}
 #openingspick,#scenariospick{flex-wrap:nowrap}
 #openingspick .pracgrid,#scenariospick .pracgrid{width:100%;min-width:0}
+.pickrow{margin-bottom:16px}
