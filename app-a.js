@@ -36,6 +36,11 @@ let cfg = (function () {
 })();
 /* The bot chosen in this browser; older saves only had a strength 1-4. */
 function currentBot() {
+  if (G.botOverride) return G.botOverride;          /* a practice partner for scenarios */
+  return chosenBot();
+}
+/* The bot picked on the Play page, ignoring any scenario partner. */
+function chosenBot() {
   if (!window.Bots) return null;
   return Bots.byId(cfg.bot) || Bots.byId(Bots.BY_DEPTH[cfg.aiDepth]) || Bots.list[2];
 }

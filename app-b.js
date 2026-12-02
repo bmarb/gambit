@@ -41,6 +41,7 @@ function commit(m) {
   else if (st.over && G.mode !== 'puzzle') showGameOver();
   else if (G.mode === 'ai' && ns.turn !== G.myColor) scheduleAI();
   if (G.mode === 'ai' && !st.over) botReact(s, m, st);
+  if (G.scenario && typeof checkScenario === 'function') checkScenario(s, m, ns, st);
 }
 
 function scheduleAI() {
@@ -55,7 +56,7 @@ function scheduleAI() {
     const s = live();
     let m = null;
     try {
-      if (bot && bot.book) {
+      if (bot && bot.book && !(G.startOpts && G.startOpts.fen)) {
         const uci = Bots.bookMove(G.moves.map(x => Chess.sqName(x.f) + Chess.sqName(x.t)));
         if (uci) m = Chess.legalMoves(s).find(x => Chess.sqName(x.from) + Chess.sqName(x.to) === uci) || null;
       }
@@ -106,7 +107,8 @@ function botReact(before, m, st) {
 function undoMove() {
   if (G.mode === 'online') { toast('Moves cannot be taken back in an online game'); return; }
   if (G.mode === 'puzzle') return;
-  if (!G.moves.length) return;
+  const startPlies = (G.startOpts && G.startOpts.moves) ? G.startOpts.moves.length : 0;
+  if (G.moves.length <= startPlies) return;
   if (G.over && G.over.reason === 'time') { toast('Out of time — start a new game'); return; }
   const back = (G.mode === 'ai' && G.hist.length > 2 && live().turn === G.myColor) ? 2 : 1;
   for (let k = 0; k < back && G.moves.length; k++) {
@@ -146,7 +148,7 @@ function showGameOver() {
     G.botEndSaid = true;
     const bot = currentBot();
     if (G.over.result === 'draw') botSay('draw', true);
-    else if (G.over.result === G.myColor) { botSay('loss', true); if (bot) Bots.markBeaten(bot.id); }
+    else if (G.over.result === G.myColor) { botSay('loss', true); if (bot && Bots.byId(bot.id) && !G.startOpts) Bots.markBeaten(bot.id); }
     else botSay('win', true);
   }
   const wrap = document.createElement('div');
@@ -157,6 +159,12 @@ function showGameOver() {
   const p = document.createElement('p');
   p.textContent = 'by ' + (G.over ? G.over.reason : '');
   inner.appendChild(p);
+  const verdict = (G.scenario && typeof scenarioVerdict === 'function') ? scenarioVerdict() : null;
+  if (verdict) {
+    const v = document.createElement('p'); v.className = 'elodelta'; v.textContent = verdict;
+    v.style.color = verdict.charAt(0) === '\u2713' ? 'var(--good)' : 'var(--bad)';
+    inner.appendChild(v);
+  }
 
   if (G.mode === 'online' && G.online && G.online.rated && MYID) {
     const d = G.online.white === MYID ? G.online.deltaW : G.online.deltaB;
@@ -274,6 +282,11 @@ function renderPanel() {
   }
   $('#btnlive').style.display = atLive() ? 'none' : '';
   if (typeof renderPuzzlePanel === 'function') renderPuzzlePanel();
+  if (G.scenario && typeof scenarioStatus === 'function') {
+    const b = $('#statusline .badge'); if (b) b.textContent = 'Practice';
+    const g = document.createElement('div'); g.className = 'hint'; g.style.margin = '8px 0 0';
+    g.textContent = scenarioStatus(); $('#statusline').appendChild(g);
+  }
 }
 
 function scrollMoves() {
@@ -774,7 +787,7 @@ function leaveGame() {
   if (unsubGame) { unsubGame(); unsubGame = null; }
   closeOverlays();
   botQuiet();
-  G.puzzle = null;
+  G.puzzle = null; G.rush = null; G.botOverride = null; G.scenario = null; G.startOpts = null;
   G.online = null; G.spectating = false; G.pushing = false;
 }
 
@@ -787,26 +800,55 @@ function startOfflineClock() {
   G.clk = G.tc ? startClock(G.tc) : null;
   flagClaimed = false;
 }
-function startLocal() {
+/* Optional starting point for a game: a FEN position and/or moves already
+   played (from-to squares, e.g. "e2e4"). Used by practice scenarios,
+   opening practice and the board editor. Returns false if it cannot be set up. */
+function applyStart(opts) {
+  if (!opts) return true;
+  if (opts.fen) {
+    const s0 = Chess.fromFen(opts.fen);
+    if (!s0) return false;
+    G.hist = [s0]; G.keys = [Chess.positionKey(s0)];
+  }
+  for (const uci of (opts.moves || [])) {
+    const s = live();
+    const m = Chess.legalMoves(s).find(x => Chess.sqName(x.from) + Chess.sqName(x.to) + (x.promo ? x.promo.toLowerCase() : '') === uci);
+    if (!m) return false;
+    const ns = Chess.makeMove(s, m);
+    G.sans.push(Chess.san(s, m)); G.hist.push(ns);
+    G.moves.push({ f: m.from, t: m.to, p: m.promo || null }); G.keys.push(Chess.positionKey(ns));
+  }
+  return true;
+}
+function startLocal(opts) {
   leaveGame();
   G.mode = 'local'; G.myColor = 'w'; G.flipped = false;
-  resetGame(); startOfflineClock();
+  resetGame();
+  if (!applyStart(opts)) { toast('That position cannot be played'); return; }
+  G.startOpts = opts || null;
+  G.flipped = live().turn === 'b';
+  startOfflineClock();
   showView('game'); buildBoard(); render(null, true);
 }
-function startAI(colour) {
+function startAI(colour, opts) {
   leaveGame();
   G.mode = 'ai';
   G.myColor = colour === 'random' ? (Math.random() < 0.5 ? 'w' : 'b') : colour;
   G.flipped = G.myColor === 'b';
-  resetGame(); G.botEndSaid = false; startOfflineClock();
+  resetGame();
+  if (!applyStart(opts)) { toast('That position cannot be played'); return; }
+  G.startOpts = opts || null;
+  G.botOverride = (opts && opts.bot) || null;
+  G.scenario = (opts && opts.scenario) || null;
+  G.botEndSaid = false; startOfflineClock();
   showView('game'); buildBoard(); render(null, true);
   botQuiet();
-  setTimeout(() => { if (G.mode === 'ai' && G.moves.length <= 1) botSay('greet', true); }, 350);
+  setTimeout(() => { if (G.mode === 'ai' && G.moves.length <= 1 + ((G.startOpts && G.startOpts.moves) ? G.startOpts.moves.length : 0)) botSay('greet', true); }, 350);
   if (live().turn !== G.myColor) scheduleAI();
 }
 function startSame() {
-  if (G.mode === 'ai') startAI(G.myColor);
-  else if (G.mode === 'puzzle' && G.puzzle) startPuzzle(G.puzzle.p);
-  else if (G.mode === 'local') startLocal();
+  if (G.mode === 'ai') startAI(G.myColor, G.startOpts);
+  else if (G.mode === 'puzzle') return;
+  else if (G.mode === 'local') startLocal(G.startOpts);
   else showView('home');
 }

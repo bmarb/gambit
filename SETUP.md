@@ -332,8 +332,11 @@ four strengths; phones and desktops.
   `[data-theme="..."]` lines near the top.
 - **Piece artwork** is `pieces.js` — all of it is drawn in the file, so you can
   edit the shapes or add a style of your own to the `STYLES` list.
-- **The daily puzzle** is `puzzle.js`. It loads lichess.org's public puzzle of
-  the day, so everyone gets the same one; streaks are kept in each browser.
+- **The Daily Puzzle Rush** is `puzzle.js`; its puzzles are in `puzzles.json`, 950
+  well-played puzzles from the lichess.org puzzle database (public domain), checked
+  move by move. Each day picks the same run for everyone, easy to hard.
+- **Opening practice, scenarios and the board editor** are `practice.js`. Add an
+  opening or a scenario by copying an entry in the `OPENINGS` or `SCENARIOS` list.
 - **The five computer bots** (names, portraits, ratings, chat lines and how
   strongly each plays) are all in `bots.js`; the comments at its top explain
   each setting.

@@ -45,6 +45,7 @@ function applyCustomBg() {
 
 let currentView = 'home';
 function showView(name) {
+  if (name !== 'game' && typeof rushLeft === 'function') rushLeft();
   currentView = name;
   $$('.view').forEach(v => v.classList.toggle('on', v.id === 'view-' + name));
   $$('.nav button').forEach(b => b.classList.toggle('on', b.dataset.view === name));
@@ -589,9 +590,8 @@ function selectMode(which) {
     m.classList.toggle('on', m.id === 'm-' + which);
     if (m.parentElement) m.parentElement.classList.add('picking');
   });
-  $('#onlinepick').style.display = which === 'online' ? 'flex' : 'none';
-  $('#aipick').style.display = which === 'ai' ? 'flex' : 'none';
-  $('#localpick').style.display = which === 'local' ? 'flex' : 'none';
+  /* each mode card has a matching row of choices: #<mode>pick */
+  $$('.pickrow').forEach(r => { r.style.display = r.id === which + 'pick' ? 'flex' : 'none'; });
   if (which) {
     renderTimeControls();
     const row = $('#' + which + 'pick');
@@ -621,9 +621,7 @@ function clearModes() {
     m.classList.remove('on');
     if (m.parentElement) m.parentElement.classList.remove('picking');
   });
-  $('#onlinepick').style.display = 'none';
-  $('#aipick').style.display = 'none';
-  $('#localpick').style.display = 'none';
+  $$('.pickrow').forEach(r => { r.style.display = 'none'; });
 }
 
 function wire() {

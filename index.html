@@ -87,13 +87,28 @@ try { document.documentElement.dataset.skin = (JSON.parse(localStorage.getItem("
         <strong>Two players, one screen</strong>
         <span>Pass the device back and forth.</span>
       </button>
+      <button class="mode" id="m-openings">
+        <span class="ico"><svg class="modeico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v13.5"/><path d="M4 19.5h16M8 8h8M8 11.5h8M8 15h5"/></svg></span>
+        <strong>Opening practice</strong>
+        <span>Start a bot game already in a famous opening.</span>
+      </button>
+      <button class="mode" id="m-scenarios">
+        <span class="ico"><svg class="modeico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg></span>
+        <strong>Scenarios</strong>
+        <span>Positions with a goal: mate, promote, or hold out.</span>
+      </button>
+      <button class="mode" id="m-anypos">
+        <span class="ico"><svg class="modeico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></span>
+        <strong>Play from any position</strong>
+        <span>Set up the pieces yourself, then play it out.</span>
+      </button>
     </div>
 
     <button class="puzzlebanner" id="puzzlebanner" type="button">
       <span class="ico"><svg class="modeico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6v3.2a2 2 0 1 0 3 1.8H21v6h-3a2 2 0 1 0-3 1.8V20H9v-3.2a2 2 0 1 1-3-1.8H3V9h3a2 2 0 1 1 3-1.8z"/></svg></span>
-      <span class="pbtext"><strong>Daily puzzle</strong><span id="puzzleblurb">A new position to solve every day.</span></span>
+      <span class="pbtext"><strong>Daily Puzzle Rush</strong><span id="puzzleblurb">3 minutes, 3 strikes, once a day.</span></span>
       <span class="pbstreak" id="puzzlestreak"></span>
-      <span class="btn sm primary pbgo" id="puzzlego">Solve</span>
+      <span class="btn sm primary pbgo" id="puzzlego">Play</span>
     </button>
     <div class="row pickrow" id="onlinepick">
       <span class="muted tiny">You play as:</span>
@@ -113,6 +128,14 @@ try { document.documentElement.dataset.skin = (JSON.parse(localStorage.getItem("
         <span class="hint">Ratings are rough guides.</span>
       </div>
       <div class="row tcpick" style="gap:8px;flex-wrap:wrap;align-items:center"></div>
+    </div>
+    <div class="pickrow" id="openingspick">
+      <p class="hint" style="margin:0">Against <span id="practicebot">your chosen bot</span> &mdash; pick a different one under &ldquo;Play the computer&rdquo;.</p>
+      <div class="pracgrid" id="openinggrid"></div>
+    </div>
+    <div class="pickrow" id="scenariospick">
+      <p class="hint" style="margin:0">Against a strong sparring partner. Reach the goal to complete it.</p>
+      <div class="pracgrid" id="scenariogrid"></div>
     </div>
     <div class="row pickrow" id="localpick">
       <span class="row tcpick" style="gap:8px;flex-wrap:wrap;align-items:center"></span>
@@ -192,13 +215,13 @@ try { document.documentElement.dataset.skin = (JSON.parse(localStorage.getItem("
             </div>
           </div>
           <div id="puzzlebox" style="display:none;margin-top:12px">
-            <p class="hint" id="puzzlemeta" style="margin:0 0 10px"></p>
-            <div class="row" style="gap:8px;flex-wrap:wrap">
-              <button class="btn sm" id="puzzlehint">Hint</button>
-              <button class="btn sm" id="puzzleshow">Show solution</button>
-              <button class="btn sm" id="puzzleretry">Retry</button>
+            <div class="rushstats">
+              <div><b id="rushclock">3:00</b><span>time</span></div>
+              <div><b id="rushscore">0</b><span>solved</span></div>
+              <div><b id="rushstrikes" class="strikes">&#9675;&#9675;&#9675;</b><span>strikes</span></div>
+              <div><b id="rushrating">&ndash;</b><span>puzzle rating</span></div>
             </div>
-            <p class="hint" style="margin:10px 0 0">Puzzle from <a href="https://lichess.org/training/daily" target="_blank" rel="noopener">lichess.org</a>, free for everyone.</p>
+            <p class="hint" style="margin:10px 0 0">Puzzles from the free <a href="https://database.lichess.org/#puzzles" target="_blank" rel="noopener">lichess.org puzzle database</a>.</p>
           </div>
           <div id="rematchbox" style="display:none;margin-top:12px">
             <div class="notice">Your opponent wants a rematch.
@@ -242,6 +265,41 @@ try { document.documentElement.dataset.skin = (JSON.parse(localStorage.getItem("
   </section>
 
   <!-- ============ RANKINGS ============ -->
+  <section class="view" id="view-editor">
+    <div class="row" style="align-items:center;gap:10px;margin-bottom:14px">
+      <button class="btn sm ghost" id="edback">&larr; Play</button>
+      <h2 class="pagetitle" style="margin:0">Set up a position</h2>
+    </div>
+    <div class="edwrap">
+      <div class="edboard" id="edboard"></div>
+      <div class="card edside">
+        <p class="hint" style="margin:0 0 8px">Pick a piece, then click squares to place it. Click a piece again to remove it.</p>
+        <div class="edpalette" id="edpalette"></div>
+        <div class="row" style="gap:8px;flex-wrap:wrap;margin:12px 0">
+          <button class="btn sm" id="edstart">Starting position</button>
+          <button class="btn sm" id="edclear">Clear board</button>
+          <button class="btn sm" id="edflip">Flip</button>
+        </div>
+        <div class="row" id="edturn" style="gap:8px;align-items:center;margin-bottom:12px">
+          <span class="muted tiny">To move:</span>
+          <button class="btn sm" data-turn="w">White</button>
+          <button class="btn sm" data-turn="b">Black</button>
+        </div>
+        <p class="hint" id="edproblem" style="margin:0 0 12px"></p>
+        <div class="row" style="gap:8px;flex-wrap:wrap">
+          <button class="btn sm primary edplay" id="edplayw">Play as White vs bot</button>
+          <button class="btn sm primary edplay" id="edplayb">Play as Black vs bot</button>
+          <button class="btn sm edplay" id="edplaylocal">Two players</button>
+        </div>
+        <label class="hint" for="edfen" style="display:block;margin:14px 0 6px">Position code (FEN)</label>
+        <div class="row" style="gap:8px">
+          <input class="sel" id="edfen" spellcheck="false" style="flex:1;min-width:0;font-family:ui-monospace,Menlo,monospace;font-size:12px">
+          <button class="btn sm" id="edfenload">Load</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section class="view" id="view-ranks">
     <div style="margin-bottom:16px">
       <h1 style="font-size:26px">Rankings</h1>
@@ -300,5 +358,6 @@ try { document.documentElement.dataset.skin = (JSON.parse(localStorage.getItem("
 <script src="app-b.js"></script>
 <script src="app-c.js"></script>
 <script src="puzzle.js"></script>
+<script src="practice.js"></script>
 </body>
 </html>

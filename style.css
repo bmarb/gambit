@@ -590,3 +590,60 @@ html[data-skin="midnight"] .botsay .saytext{background:#e8eefb;color:#141a26}
 .puzzlebanner .pbstreak{font-weight:700;font-variant-numeric:tabular-nums;color:#e5bd63;white-space:nowrap}
 .puzzlebanner .pbgo{pointer-events:none;flex:none}
 #puzzlebox .btn:disabled{opacity:.45;cursor:default}
+
+/* ---------------- practice ---------------- */
+.pagetitle{font-size:26px;margin:0 0 16px}
+#statusline{flex-wrap:wrap}
+#statusline .hint{flex-basis:100%;font-weight:500}
+.pracgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+.praccard{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;padding:13px 14px;
+  border-radius:14px;border:1px solid var(--line);background:var(--panel2);color:var(--txt);font:inherit;cursor:pointer;
+  transition:border-color .15s,transform .15s}
+.praccard:hover{transform:translateY(-2px);border-color:var(--line2)}
+.praccard:focus-visible{outline:2px solid #d9a441;outline-offset:2px}
+.praccard strong{font-size:14px}
+.pracside{font-size:11.5px;font-weight:650;padding:2px 8px;border-radius:99px;border:1px solid var(--line2)}
+.pracside.w{background:#ece6d8;color:#2a2016;border-color:#ece6d8}
+.pracside.b{background:#1c1f26;color:#e6e9ef;border-color:#3a4050}
+.pracnote{font-size:12.5px;line-height:1.4;color:var(--txt2)}
+
+/* ---------------- board editor ---------------- */
+.edwrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,340px);gap:16px;align-items:start}
+@media (max-width:820px){.edwrap{grid-template-columns:1fr}}
+.edboard{display:grid;grid-template-columns:repeat(8,1fr);aspect-ratio:1/1;width:100%;max-width:560px;
+  border-radius:12px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.edsq{border:0;padding:0;margin:0;display:grid;place-items:center;cursor:pointer;aspect-ratio:1/1}
+.edsq.light{background:var(--sq-light)} .edsq.dark{background:var(--sq-dark)}
+.edsq:hover{box-shadow:inset 0 0 0 3px rgba(217,164,65,.7)}
+.edsq svg{width:88%;height:88%}
+.edpalette{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.edpiece{aspect-ratio:1/1;border-radius:9px;border:1px solid var(--line);background:var(--panel2);padding:3px;cursor:pointer;
+  display:grid;place-items:center}
+.edpiece.on{border-color:#d9a441;box-shadow:0 0 0 2px #d9a441}
+.edpiece svg{width:100%;height:100%}
+.edpiece .eraser{font-size:18px;color:var(--txt2)}
+.edplay:disabled{opacity:.45;cursor:default}
+
+/* ---------------- puzzle rush ---------------- */
+.rushstats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.rushstats div{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border-radius:10px;
+  background:var(--panel2);border:1px solid var(--line)}
+.rushstats b{font-size:18px;font-variant-numeric:tabular-nums}
+.rushstats span{font-size:11px;color:var(--txt2);text-align:center}
+.rushstats .strikes{color:var(--bad);letter-spacing:2px;font-size:15px}
+
+/* five tabs: let the menu scroll sideways on small screens instead of being cut off */
+@media (max-width:620px){
+  .nav{flex:1;min-width:0;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin-left:0}
+  .nav::-webkit-scrollbar{display:none}
+  .nav button{flex:none}
+  .topbar .spacer{display:none}
+}
+@media (max-width:460px){
+  .brand{font-size:0;gap:0}
+  .brand .mark{font-size:20px}
+}
+@media (max-width:400px){ .nav button{padding:7px 8px;font-size:12.5px} }
+#openingspick,#scenariospick{flex-direction:column;align-items:stretch;gap:10px}
+#openingspick,#scenariospick{flex-wrap:nowrap}
+#openingspick .pracgrid,#scenariospick .pracgrid{width:100%;min-width:0}
