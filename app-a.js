@@ -28,7 +28,7 @@ const SKINS = [
 ];
 const SKIN_SWATCH = { midnight:['#161b23','#7ea2ff'], parchment:['#f6efdd','#8a5a1e'],
                       keep:['#221c15','#d9a441'], custom:['#101722','#2a3550'] };
-const DEFAULTS = { theme:'walnut', pieces:'sleek', skin:'midnight', bg:'#101722', sound:true, coords:true, dots:true, anim:true,
+const DEFAULTS = { theme:'walnut', pieces:'sleek', skin:'keep', bg:'#101722', sound:true, coords:true, dots:true, anim:true,
                    splash:true, aiDepth:2, tc:'none' };
 let cfg = (function () {
   try { return Object.assign({}, DEFAULTS, JSON.parse(localStorage.getItem('gambit.cfg') || '{}')); }

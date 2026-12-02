@@ -18,7 +18,7 @@ const AI_LEVELS = [
 
 function applyTheme() {
   document.documentElement.dataset.theme = cfg.theme;
-  document.documentElement.dataset.skin = cfg.skin || 'midnight';
+  document.documentElement.dataset.skin = cfg.skin || 'keep';
   applyCustomBg();
 }
 
@@ -436,7 +436,7 @@ function renderSettings() {
     sb.innerHTML = '';
     SKINS.forEach(sk => {
       const b = document.createElement('button');
-      b.className = 'opt' + ((cfg.skin || 'midnight') === sk.id ? ' on' : '');
+      b.className = 'opt' + ((cfg.skin || 'keep') === sk.id ? ' on' : '');
       const sw = document.createElement('span');
       sw.className = 'swatch';
       let cols = SKIN_SWATCH[sk.id] || ['#101722', '#2a3550'];
