@@ -648,3 +648,7 @@ html[data-skin="midnight"] .botsay .saytext{background:#e8eefb;color:#141a26}
 #openingspick,#scenariospick{flex-wrap:nowrap}
 #openingspick .pracgrid,#scenariospick .pracgrid{width:100%;min-width:0}
 .pickrow{margin-bottom:16px}
+.sechead{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--txt3);margin:22px 2px 10px}
+#onlinepick{flex-direction:row;flex-wrap:wrap;align-items:stretch;gap:12px}
+.onlinehalf{flex:1 1 280px;min-width:0;padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--panel)}
+.onlinehalf h4{margin:0 0 10px;font-size:14px}

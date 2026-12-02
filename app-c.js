@@ -267,6 +267,7 @@ function timeAgo(ms) {
 
 async function loadLobby() {
   const box = $('#lobby');
+  if (!box) return;            /* the standalone site has no public game list */
   box.innerHTML = '';
   if (window.CLOUD_KIND === 'p2p') {
     const e = document.createElement('div');
@@ -639,14 +640,11 @@ function wire() {
   $('#m-local').onclick = () => { blip('ui'); selectMode('local'); };
   $('#localstart').onclick = () => { clearModes(); startLocal(); };
 
-  $('#createbtn').onclick = () => { blip('ui'); clearModes(); createOnlineGame('random'); };
-  $('#createopts').onclick = () => { blip('ui'); selectMode('online'); renderTimeControls(); };
   $('#joinbtn').onclick = () => joinByCode($('#joininput').value);
   $('#joininput').addEventListener('keydown', e => { if (e.key === 'Enter') joinByCode(e.target.value); });
   $('#joininput').addEventListener('input', e => {
     e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
   });
-  $('#refreshlobby').onclick = () => { blip('ui'); loadLobby(); };
   $('#resumebtn').onclick = () => { const c = recall('lastgame'); if (c) joinByCode(c); };
 
   const bd = boardEl();

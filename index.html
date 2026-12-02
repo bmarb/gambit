@@ -71,6 +71,7 @@ try { document.documentElement.dataset.skin = (JSON.parse(localStorage.getItem("
       </div>
     </div>
 
+    <h2 class="sechead">Play</h2>
     <div class="grid3" style="margin-bottom:16px">
       <button class="mode" id="m-online">
         <span class="ico"><svg class="modeico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.1 2.9-4.8 5.5-4.8s4.9 1.7 5.5 4.8"/><path d="M16.5 5.6a3.2 3.2 0 0 1 0 6.2M17.5 14.6c2 .5 3.4 2.1 3.9 4.4"/></svg></span>
@@ -88,13 +89,33 @@ try { document.documentElement.dataset.skin = (JSON.parse(localStorage.getItem("
         <span>Pass the device back and forth.</span>
       </button>
     </div>
-    <div class="row pickrow" id="onlinepick">
-      <span class="muted tiny">You play as:</span>
-      <button class="btn sm" data-colour="w">White</button>
-      <button class="btn sm" data-colour="b">Black</button>
-      <button class="btn sm primary" data-colour="random">Random</button>
-      <span class="tcsep"></span>
-      <span class="row tcpick" id="tcpick"></span>
+    <div class="pickrow" id="onlinepick">
+      <div class="onlinehalf">
+        <h4>Start a game</h4>
+        <div class="row" style="gap:8px;flex-wrap:wrap;align-items:center">
+          <span class="muted tiny">You play as:</span>
+          <button class="btn sm" data-colour="w">White</button>
+          <button class="btn sm" data-colour="b">Black</button>
+          <button class="btn sm primary" data-colour="random">Random</button>
+        </div>
+        <div class="row tcpick" id="tcpick" style="gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px"></div>
+        <p class="hint" style="margin:8px 0 0">You get a four-character code to send your friend.</p>
+      </div>
+      <div class="onlinehalf">
+        <h4>Join a friend</h4>
+        <div class="row" style="gap:8px">
+          <input id="joininput" class="sel" placeholder="CODE" maxlength="4" autocomplete="off" aria-label="Game code"
+                 style="width:110px;letter-spacing:.2em;text-transform:uppercase;font-weight:700;text-align:center">
+          <button class="btn primary" id="joinbtn">Join</button>
+        </div>
+        <p class="hint" style="margin:8px 0 0">Four characters from your friend&#39;s screen.</p>
+        <div id="resume" style="display:none;margin-top:10px">
+          <div class="row" style="gap:8px;align-items:center">
+            <span class="tiny muted">Last game <strong id="resumecode"></strong></span>
+            <button class="btn sm ghost" id="resumebtn">Resume</button>
+          </div>
+        </div>
+      </div>
     </div>
     <div class="pickrow" id="aipick">
       <div class="botgrid" id="botgrid"></div>
@@ -112,12 +133,14 @@ try { document.documentElement.dataset.skin = (JSON.parse(localStorage.getItem("
       <span class="tcsep"></span>
       <button class="btn sm primary" id="localstart">Start game</button>
     </div>
+    <h2 class="sechead">Daily</h2>
     <button class="puzzlebanner" id="puzzlebanner" type="button">
       <span class="ico"><svg class="modeico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6v3.2a2 2 0 1 0 3 1.8H21v6h-3a2 2 0 1 0-3 1.8V20H9v-3.2a2 2 0 1 1-3-1.8H3V9h3a2 2 0 1 1 3-1.8z"/></svg></span>
       <span class="pbtext"><strong>Daily Puzzle Rush</strong><span id="puzzleblurb">3 minutes, 3 strikes, once a day.</span></span>
       <span class="pbstreak" id="puzzlestreak"></span>
       <span class="btn sm primary pbgo" id="puzzlego">Play</span>
     </button>
+    <h2 class="sechead">Practice</h2>
     <div class="grid3" style="margin-bottom:16px">
       <button class="mode" id="m-openings">
         <span class="ico"><svg class="modeico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v13.5"/><path d="M4 19.5h16M8 8h8M8 11.5h8M8 15h5"/></svg></span>
@@ -145,39 +168,6 @@ try { document.documentElement.dataset.skin = (JSON.parse(localStorage.getItem("
       <div class="pracgrid" id="scenariogrid"></div>
     </div>
 
-    <div class="grid3" style="grid-template-columns:1fr 1fr 1.3fr;margin-top:16px;align-items:start">
-      <div class="card goldcard">
-        <h3 style="margin-bottom:10px">Create a game</h3>
-        <button class="btn primary" id="createbtn" style="width:100%">Create &amp; get a code</button>
-        <p class="hint" style="margin:12px 0 0">
-          <span id="createmeta"></span><br>
-          <button class="btn sm ghost" id="createopts" style="padding:2px 8px;margin-top:7px">Change</button>
-        </p>
-      </div>
-      <div class="card goldcard">
-        <h3 style="margin-bottom:10px">Join a game</h3>
-        <div class="row">
-          <input id="joininput" class="sel" placeholder="CODE" maxlength="4" autocomplete="off"
-                 style="width:110px;letter-spacing:.2em;text-transform:uppercase;font-weight:700;text-align:center">
-          <button class="btn primary" id="joinbtn">Join</button>
-        </div>
-        <p class="hint" style="margin:12px 0 0">Four characters from your friend's screen.</p>
-        <div id="resume" style="display:none;margin-top:12px">
-          <div class="sep"></div>
-          <div class="row">
-            <span class="tiny muted">Last game <strong id="resumecode"></strong></span>
-            <button class="btn sm ghost" id="resumebtn">Resume</button>
-          </div>
-        </div>
-      </div>
-      <div class="card">
-        <div class="row" style="justify-content:space-between;margin-bottom:6px">
-          <h3>Open games</h3>
-          <button class="btn sm ghost" id="refreshlobby">Refresh</button>
-        </div>
-        <div id="lobby"></div>
-      </div>
-    </div>
   </section>
 
   <!-- ============ GAME ============ -->
