@@ -40,20 +40,67 @@ function commit(m) {
   if (G.mode === 'online') { pushMove(); if (st.over) showGameOver(); }
   else if (st.over) showGameOver();
   else if (G.mode === 'ai' && ns.turn !== G.myColor) scheduleAI();
+  if (G.mode === 'ai' && !st.over) botReact(s, m, st);
 }
 
 function scheduleAI() {
   G.aiThinking = true;
   renderPanel();
+  const bot = currentBot();
+  const t0 = Date.now();
+  /* weaker bots answer quickly; give stronger ones a moment so it reads as thinking */
+  const minWait = bot ? 250 + bot.play.depth * 150 : 220;
   setTimeout(() => {
     if (G.mode !== 'ai' || G.over) { G.aiThinking = false; return; }
     const s = live();
     let m = null;
-    try { m = Chess.bestMove(s, cfg.aiDepth); } catch (e) { m = null; }
-    G.aiThinking = false;
-    if (m) commit(m);
-    else renderPanel();
-  }, 220);
+    try {
+      if (bot && bot.book) {
+        const uci = Bots.bookMove(G.moves.map(x => Chess.sqName(x.f) + Chess.sqName(x.t)));
+        if (uci) m = Chess.legalMoves(s).find(x => Chess.sqName(x.from) + Chess.sqName(x.to) === uci) || null;
+      }
+      if (!m) m = bot ? Chess.botMove(s, bot.play) : Chess.bestMove(s, cfg.aiDepth);
+    } catch (e) { m = null; }
+    const rest = Math.max(0, minWait - (Date.now() - t0));
+    setTimeout(() => {
+      if (G.mode !== 'ai' || G.over) { G.aiThinking = false; return; }
+      G.aiThinking = false;
+      if (m) commit(m);
+      else renderPanel();
+    }, rest);
+  }, 60);
+}
+
+/* ---------------- bot chat ---------------- */
+let botSayTimer = null;
+function botSay(kind, force) {
+  const bot = currentBot();
+  const el = $('#botsay');
+  if (!bot || !el || G.mode !== 'ai') return;
+  const text = Bots.line(bot, kind);
+  if (!text) return;
+  if (!force && el.classList.contains('show') && Date.now() - (el._at || 0) < 1800) return;
+  el.innerHTML = '';
+  const av = document.createElement('span'); av.className = 'avatar botav'; av.innerHTML = Bots.avatarSvg(bot, 22);
+  const b = document.createElement('span'); b.className = 'saytext'; b.textContent = text;
+  el.appendChild(av); el.appendChild(b);
+  el._at = Date.now();
+  el.classList.add('show');
+  clearTimeout(botSayTimer);
+  botSayTimer = setTimeout(() => el.classList.remove('show'), 4200 + text.length * 30);
+}
+function botQuiet() {
+  const el = $('#botsay');
+  clearTimeout(botSayTimer);
+  if (el) el.classList.remove('show');
+}
+/* Decides whether the bot has something to say about the move just played. */
+function botReact(before, m, st) {
+  const botMoved = before.turn !== G.myColor;
+  const took = !!(m.cap || m.epCap);
+  if (st.check) { botSay(botMoved ? 'check' : 'checked'); return; }
+  if (took && Math.random() < 0.7) { botSay(botMoved ? 'take' : 'lose'); return; }
+  if (botMoved && Math.random() < 0.12) botSay('idle');
 }
 
 function undoMove() {
@@ -78,7 +125,8 @@ function resultLine() {
   const w = G.over.result === 'w' ? 'White' : 'Black';
   if (G.mode === 'online' || G.mode === 'ai') {
     const mine = G.over.result === G.myColor;
-    return (mine ? 'You won' : (G.mode === 'ai' ? 'The computer won' : 'You lost')) + ' — ' + w + ' wins';
+    const bot = G.mode === 'ai' ? currentBot() : null;
+    return (mine ? 'You won' : (bot ? bot.short + ' won' : G.mode === 'ai' ? 'The computer won' : 'You lost')) + ' — ' + w + ' wins';
   }
   return w + ' wins';
 }
@@ -90,6 +138,13 @@ function showGameOver() {
     return;
   }
   closeOverlays();
+  if (G.mode === 'ai' && G.over && !G.botEndSaid) {
+    G.botEndSaid = true;
+    const bot = currentBot();
+    if (G.over.result === 'draw') botSay('draw', true);
+    else if (G.over.result === G.myColor) { botSay('loss', true); if (bot) Bots.markBeaten(bot.id); }
+    else botSay('win', true);
+  }
   const wrap = document.createElement('div');
   wrap.className = 'gameover';
   const inner = document.createElement('div');
@@ -150,7 +205,7 @@ function renderPanel() {
   const txt = document.createElement('span');
   if (G.over) txt.textContent = resultLine() + ' (' + G.over.reason + ')';
   else if (G.mode === 'online' && G.online && G.online.status === 'waiting') txt.textContent = 'Waiting for an opponent…';
-  else if (G.aiThinking) txt.textContent = 'Computer is thinking…';
+  else if (G.aiThinking) txt.textContent = ((currentBot() || {}).short || 'Computer') + ' is thinking…';
   else {
     const who = live().turn === 'w' ? 'White' : 'Black';
     const mine = (G.mode === 'local') ? false : live().turn === G.myColor;
@@ -242,8 +297,8 @@ const nameCache = {}, ratingCache = {};
 function playerName(colour) {
   if (G.mode === 'local') return colour === 'w' ? 'White' : 'Black';
   if (G.mode === 'ai') {
-    const lvl = { 1:'Beginner', 2:'Casual', 3:'Club', 4:'Strong' }[cfg.aiDepth] || 'Computer';
-    return colour === G.myColor ? 'You' : 'Computer · ' + lvl;
+    const bot = currentBot();
+    return colour === G.myColor ? 'You' : (bot ? bot.name : 'Computer');
   }
   const id = G.online ? (colour === 'w' ? G.online.white : G.online.black) : null;
   if (!id) return 'Waiting…';
@@ -251,6 +306,10 @@ function playerName(colour) {
   return nameCache[id] || 'Opponent';
 }
 function playerRating(colour) {
+  if (G.mode === 'ai') {
+    const bot = currentBot();
+    return bot && colour !== G.myColor ? bot.elo : null;
+  }
   if (G.mode !== 'online' || !G.online) return null;
   const id = colour === 'w' ? G.online.white : G.online.black;
   if (!id) return null;
@@ -708,6 +767,7 @@ function onFlagFall(colour) {
 function leaveGame() {
   if (unsubGame) { unsubGame(); unsubGame = null; }
   closeOverlays();
+  botQuiet();
   G.online = null; G.spectating = false; G.pushing = false;
 }
 
@@ -722,7 +782,10 @@ function startAI(colour) {
   G.mode = 'ai';
   G.myColor = colour === 'random' ? (Math.random() < 0.5 ? 'w' : 'b') : colour;
   G.flipped = G.myColor === 'b';
-  resetGame(); showView('game'); buildBoard(); render(null, true);
+  resetGame(); G.botEndSaid = false;
+  showView('game'); buildBoard(); render(null, true);
+  botQuiet();
+  setTimeout(() => { if (G.mode === 'ai' && G.moves.length <= 1) botSay('greet', true); }, 350);
   if (live().turn !== G.myColor) scheduleAI();
 }
 function startSame() {

@@ -9,12 +9,6 @@ const THEME_COLOURS = {
   parchment:['#ece0c6','#8a6a44'], castle:['#cfc9bd','#6f6a63'], heraldry:['#f3e2b8','#8c2f33'],
   royal:['#e9dfc0','#2f4a7a'], moss:['#d9d9c0','#5a6b4a'], iron:['#9aa0a6','#3a3f45']
 };
-const AI_LEVELS = [
-  { d:1, name:'Beginner', note:'plays quickly, makes mistakes' },
-  { d:2, name:'Casual',   note:'sees one move ahead properly' },
-  { d:3, name:'Club',     note:'punishes loose pieces' },
-  { d:4, name:'Strong',   note:'thinks for a few seconds a move' }
-];
 
 function applyTheme() {
   document.documentElement.dataset.theme = cfg.theme;
@@ -548,14 +542,42 @@ function renderSettings() {
 
   const lv = $('#ailevel');
   lv.innerHTML = '';
-  AI_LEVELS.forEach(l => {
+  const chosen = currentBot();
+  Bots.list.forEach(b => {
     const o = document.createElement('option');
-    o.value = String(l.d);
-    o.textContent = l.name + ' — ' + l.note;
-    if (cfg.aiDepth === l.d) o.selected = true;
+    o.value = b.id;
+    o.textContent = b.name + ' (' + b.elo + ') — ' + b.tag;
+    if (chosen && chosen.id === b.id) o.selected = true;
     lv.appendChild(o);
   });
-  lv.onchange = () => { cfg.aiDepth = Number(lv.value); saveCfg(); renderStrips(); };
+  lv.onchange = () => { cfg.bot = lv.value; saveCfg(); renderStrips(); renderBotGrid(); };
+}
+
+/* The row of bot cards shown under "Play the computer". */
+function renderBotGrid() {
+  const g = $('#botgrid');
+  if (!g || !window.Bots) return;
+  const chosen = currentBot();
+  const wins = Bots.beaten();
+  g.innerHTML = '';
+  Bots.list.forEach(b => {
+    const c = document.createElement('button');
+    c.type = 'button';
+    c.className = 'botcard' + (chosen && chosen.id === b.id ? ' on' : '');
+    c.setAttribute('aria-pressed', chosen && chosen.id === b.id ? 'true' : 'false');
+    const face = document.createElement('span'); face.className = 'botpic'; face.innerHTML = Bots.avatarSvg(b, 52);
+    const nm = document.createElement('strong'); nm.textContent = b.name;
+    const elo = document.createElement('span'); elo.className = 'botelo'; elo.textContent = b.elo;
+    const tag = document.createElement('span'); tag.className = 'bottag'; tag.textContent = b.tag;
+    c.appendChild(face); c.appendChild(nm); c.appendChild(elo); c.appendChild(tag);
+    if (wins[b.id]) {
+      const w = document.createElement('span'); w.className = 'botwon';
+      w.textContent = '✓ Beaten' + (wins[b.id] > 1 ? ' ×' + wins[b.id] : '');
+      c.appendChild(w);
+    }
+    c.onclick = () => { blip('ui'); cfg.bot = b.id; saveCfg(); renderBotGrid(); renderSettings(); };
+    g.appendChild(c);
+  });
 }
 
 /* ---------------- wiring ---------------- */
@@ -608,7 +630,7 @@ function wire() {
   $('#m-online').onclick = () => { blip('ui'); selectMode('online'); renderTimeControls(); };
   $$('#onlinepick [data-colour]').forEach(b =>
     b.onclick = () => { clearModes(); createOnlineGame(b.dataset.colour); });
-  $('#m-ai').onclick = () => { blip('ui'); selectMode('ai'); };
+  $('#m-ai').onclick = () => { blip('ui'); renderBotGrid(); selectMode('ai'); };
   $$('#aipick [data-colour]').forEach(b =>
     b.onclick = () => { clearModes(); startAI(b.dataset.colour); });
   $('#m-local').onclick = () => { clearModes(); startLocal(); };

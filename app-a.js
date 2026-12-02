@@ -29,11 +29,16 @@ const SKINS = [
 const SKIN_SWATCH = { midnight:['#161b23','#7ea2ff'], parchment:['#f6efdd','#8a5a1e'],
                       keep:['#221c15','#d9a441'], custom:['#101722','#2a3550'] };
 const DEFAULTS = { theme:'walnut', pieces:'sleek', skin:'keep', bg:'#101722', sound:true, coords:true, dots:true, anim:true,
-                   splash:true, aiDepth:2, tc:'none' };
+                   splash:true, aiDepth:2, bot:null, tc:'none' };
 let cfg = (function () {
   try { return Object.assign({}, DEFAULTS, JSON.parse(localStorage.getItem('gambit.cfg') || '{}')); }
   catch (e) { return Object.assign({}, DEFAULTS); }
 })();
+/* The bot chosen in this browser; older saves only had a strength 1-4. */
+function currentBot() {
+  if (!window.Bots) return null;
+  return Bots.byId(cfg.bot) || Bots.byId(Bots.BY_DEPTH[cfg.aiDepth]) || Bots.list[2];
+}
 function saveCfg() { try { localStorage.setItem('gambit.cfg', JSON.stringify(cfg)); } catch (e) {} }
 function remember(k, v) { try { localStorage.setItem('gambit.' + k, v); } catch (e) {} }
 function recall(k) { try { return localStorage.getItem('gambit.' + k); } catch (e) { return null; } }
@@ -401,7 +406,10 @@ function stripFor(colour, where) {
   el.innerHTML = '';
   const led = document.createElement('span'); led.className = 'turnled'; el.appendChild(led);
   const av = document.createElement('span'); av.className = 'avatar';
-  av.textContent = (nm || '?').trim().charAt(0).toUpperCase(); el.appendChild(av);
+  const bot = (G.mode === 'ai' && colour !== G.myColor) ? currentBot() : null;
+  if (bot) { av.className = 'avatar botav'; av.innerHTML = Bots.avatarSvg(bot, 27); }
+  else av.textContent = (nm || '?').trim().charAt(0).toUpperCase();
+  el.appendChild(av);
   const name = document.createElement('span'); name.className = 'nm'; name.textContent = nm;
   el.appendChild(name);
   if (rt != null) {

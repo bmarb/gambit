@@ -368,6 +368,33 @@
     return tied[Math.floor(Math.random() * tied.length)].m;
   }
 
+  /* A move for a named bot. `o` describes how it plays:
+       depth   how far it looks ahead (1-4)
+       window  it picks at random among moves scoring within this many
+               centipawns of its best, so a wider window means looser play
+       blunder chance (0-1) of playing a completely random legal move
+       flair   bonus for captures and checks, for bots that like to attack
+     Mate-in-one is never ignored by bots that look at least 2 ply ahead. */
+  function botMove(s, o) {
+    const lm = legalMoves(s);
+    if (!lm.length) return null;
+    o = o || {};
+    const depth = Math.max(1, Math.min(4, o.depth || 2));
+    if (o.blunder && Math.random() < o.blunder) return lm[Math.floor(Math.random() * lm.length)];
+    const scored = [];
+    for (const m of orderMoves(lm)) {
+      const n = makeMove(s, m);
+      let sc = -negamax(n, depth - 1, -Infinity, Infinity);
+      if (o.flair && (m.cap || inCheck(n, n.turn))) sc += o.flair;
+      scored.push({ m, sc });
+    }
+    scored.sort((a, b) => b.sc - a.sc);
+    if (depth >= 2 && scored[0].sc > 50000) return scored[0].m;   /* take a mate */
+    const win = Math.max(8, o.window || 0);
+    const pool = scored.filter(x => x.sc >= scored[0].sc - win);
+    return pool[Math.floor(Math.random() * pool.length)].m;
+  }
+
   /* Score of a position from the side-to-move's point of view, after
      letting both sides play out any immediate captures. Used to judge
      whether a move actually won something once recaptures are allowed. */
@@ -383,7 +410,7 @@
   const api = {
     FILES, newGame, cloneState, initialBoard, sqName, other,
     genPseudo, legalMoves, makeMove, moveFor, san, inCheck, kingSq,
-    attacked, statusOf, positionKey, evaluate, qeval, bestMove, perft
+    attacked, statusOf, positionKey, evaluate, qeval, bestMove, botMove, perft
   };
   global.Chess = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

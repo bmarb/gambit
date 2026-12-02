@@ -305,6 +305,9 @@ four strengths; phones and desktops.
   `[data-theme="..."]` lines near the top.
 - **Piece artwork** is `pieces.js` — all of it is drawn in the file, so you can
   edit the shapes or add a style of your own to the `STYLES` list.
+- **The five computer bots** (names, portraits, ratings, chat lines and how
+  strongly each plays) are all in `bots.js`; the comments at its top explain
+  each setting.
 - **Chess rules and the computer opponent** are `engine.js`, which has no
   dependencies and can be tested on its own.
 - **Rating maths** is the `eloDelta` function in `app-b.js` (K-factor 40 for the

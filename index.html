@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Gambit — Free Online Chess, Play Friends or the Computer</title>
-<meta name="description" content="Gambit — a free online chess site. Play a friend with a four-character code, take on the computer at four strengths, or play two-up on one screen. No account needed.">
+<meta name="description" content="Gambit — a free online chess site. Play a friend with a four-character code, take on five computer bots from 300 to 1700, or play two-up on one screen. No account needed.">
 <link rel="canonical" href="https://gambetchess.com/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Gambit Chess">
@@ -79,7 +79,7 @@ try { document.documentElement.dataset.skin = (JSON.parse(localStorage.getItem("
       <button class="mode" id="m-ai">
         <span class="ico"><svg class="modeico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="7.5" width="16" height="11" rx="3"/><path d="M12 3.2v4.3M8.5 12.6h.01M15.5 12.6h.01M9.5 15.8h5"/></svg></span>
         <strong>Play the computer</strong>
-        <span>Four strengths. Unrated.</span>
+        <span>Five bots, from beginner to master. Unrated.</span>
       </button>
       <button class="mode" id="m-local">
         <span class="ico"><svg class="modeico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M12 3.5v17M3.5 12h17" opacity=".55"/><rect x="3.5" y="3.5" width="8.5" height="8.5" fill="currentColor" opacity=".18" stroke="none"/><rect x="12" y="12" width="8.5" height="8.5" fill="currentColor" opacity=".18" stroke="none"/></svg></span>
@@ -96,12 +96,15 @@ try { document.documentElement.dataset.skin = (JSON.parse(localStorage.getItem("
       <span class="tcsep"></span>
       <span class="row" id="tcpick"></span>
     </div>
-    <div class="row pickrow" id="aipick">
-      <span class="muted tiny">You play as:</span>
-      <button class="btn sm" data-colour="w">White</button>
-      <button class="btn sm" data-colour="b">Black</button>
-      <button class="btn sm primary" data-colour="random">Random</button>
-      <span class="hint">Strength is set in Settings.</span>
+    <div class="pickrow" id="aipick">
+      <div class="botgrid" id="botgrid"></div>
+      <div class="row" style="gap:8px;flex-wrap:wrap;align-items:center">
+        <span class="muted tiny">You play as:</span>
+        <button class="btn sm" data-colour="w">White</button>
+        <button class="btn sm" data-colour="b">Black</button>
+        <button class="btn sm primary" data-colour="random">Random</button>
+        <span class="hint">Ratings are rough guides.</span>
+      </div>
     </div>
 
     <div class="grid3" style="grid-template-columns:1fr 1fr 1.3fr;margin-top:16px;align-items:start">
@@ -144,6 +147,7 @@ try { document.documentElement.dataset.skin = (JSON.parse(localStorage.getItem("
     <div class="gamewrap">
       <div class="boardcol">
         <div class="pstrip" id="ptop"></div>
+        <div class="botsay" id="botsay" role="status" aria-live="polite"></div>
         <div class="boardshell" id="boardshell">
           <div class="board" id="board"></div>
           <div class="pieces" id="pieces"></div>
@@ -243,7 +247,7 @@ try { document.documentElement.dataset.skin = (JSON.parse(localStorage.getItem("
       <div class="optgrid" id="pieceopts"></div>
     </div>
     <div class="card" style="margin-bottom:16px">
-      <h3 style="margin-bottom:12px">Computer strength</h3>
+      <h3 style="margin-bottom:12px">Computer opponent</h3>
       <select class="sel" id="ailevel" style="width:100%;max-width:420px"></select>
     </div>
     <div class="card">
@@ -269,6 +273,7 @@ try { document.documentElement.dataset.skin = (JSON.parse(localStorage.getItem("
 
 <script src="engine.js"></script>
 <script src="pieces.js"></script>
+<script src="bots.js"></script>
 <script src="app-a.js"></script>
 <script src="app-b.js"></script>
 <script src="app-c.js"></script>
