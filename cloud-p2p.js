@@ -126,10 +126,30 @@
       } else if (msg.type === 'name' && msg.id) {
         storeSet('names/' + msg.id, { name: String(msg.name || 'Player').slice(0, 24) });
         if (typeof window.onP2PNames === 'function') window.onP2PNames();
+      } else if (msg.type === 'stats' && msg.id && msg.id !== me.id && msg.data) {
+        /* the opponent's own record, so ratings are worked out from real numbers */
+        const d = msg.data;
+        storeSet('players/' + msg.id, {
+          id: msg.id, rating: Number(d.rating) || 1200, games: Number(d.games) || 0,
+          wins: Number(d.wins) || 0, losses: Number(d.losses) || 0, draws: Number(d.draws) || 0
+        });
       } else if (msg.type === 'player' && msg.id === me.id && msg.data) {
-        /* the opponent worked out the result and is posting my new rating */
-        storeSet('players/' + me.id, msg.data);
-        if (me.signedIn && window.Accounts) window.Accounts.saveProfile(msg.data);
+        /* The opponent worked out the result. Apply only what changed in this
+           game to my own record, so a stale copy on their side can never
+           overwrite my history. */
+        const own = storeGet('players/' + me.id) || { id: me.id, rating: 1200, games: 0, wins: 0, losses: 0, draws: 0 };
+        const was = msg.prev || own, now = msg.data;
+        const step = k => Math.max(0, Math.min(1, (Number(now[k]) || 0) - (Number(was[k]) || 0)));
+        const dw = step('wins'), dl = step('losses'), dd = step('draws');
+        if (dw + dl + dd !== 1) return;                     /* not a single finished game */
+        const dr = Math.max(-50, Math.min(50, (Number(now.rating) || 0) - (Number(was.rating) || 0)));
+        const next = {
+          id: me.id, rating: Math.max(100, (own.rating || 1200) + dr),
+          games: (own.games || 0) + 1, wins: (own.wins || 0) + dw,
+          losses: (own.losses || 0) + dl, draws: (own.draws || 0) + dd, updatedAt: Date.now()
+        };
+        storeSet('players/' + me.id, next);
+        if (me.signedIn && window.Accounts) window.Accounts.saveProfile(next);
         notifyPlayer(me.id);
       }
     });
@@ -137,6 +157,8 @@
     rec.transport.onPeerJoin(peerId => {
       rec.peers.add(peerId);
       rec.transport.send({ type: 'name', id: me.id, name: me.name }, peerId);
+      const mine = storeGet('players/' + me.id);
+      if (mine) rec.transport.send({ type: 'stats', id: me.id, data: mine }, peerId);
       if (rec.hasState) rec.transport.send({ type: 'game', doc: rec.state, clock: rec.clock }, peerId);
       flushWaiters(rec);
     });
@@ -249,6 +271,7 @@
       path: 'players/' + id,
       async get() { return playerSnap(id); },
       async set(data) {
+        const prev = storeGet('players/' + id);
         storeSet('players/' + id, data);
         notifyPlayer(id);
         if (id === me.id && me.signedIn && window.Accounts) {
@@ -256,7 +279,7 @@
         }
         /* the opponent's record lives with them, so post it over the link */
         if (id !== me.id && activeCode && rooms[activeCode]) {
-          try { rooms[activeCode].transport.send({ type: 'player', id: id, data: clone(data) }); } catch (e) {}
+          try { rooms[activeCode].transport.send({ type: 'player', id: id, data: clone(data), prev: clone(prev) }); } catch (e) {}
         }
       },
       async update(data) {

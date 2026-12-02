@@ -101,15 +101,42 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     match /players/{uid} {
-      allow read: if request.auth != null;
-      allow write: if request.auth != null && request.auth.uid == uid;
+      allow read: if true;
+
+      function validShape(d) {
+        return d.keys().hasOnly(['id', 'name', 'rating', 'wins', 'losses', 'draws', 'games', 'updatedAt'])
+          && d.id == uid
+          && d.name is string && d.name.size() >= 1 && d.name.size() <= 24
+          && d.rating is number && d.rating >= 100 && d.rating <= 3500
+          && d.wins is number && d.losses is number && d.draws is number && d.games is number
+          && d.wins >= 0 && d.losses >= 0 && d.draws >= 0
+          && d.games == d.wins + d.losses + d.draws;
+      }
+
+      allow create: if request.auth != null && request.auth.uid == uid
+        && validShape(request.resource.data)
+        && request.resource.data.rating == 1200
+        && request.resource.data.games == 0;
+
+      allow update: if request.auth != null && request.auth.uid == uid
+        && validShape(request.resource.data)
+        && request.resource.data.games - resource.data.games >= 0
+        && request.resource.data.games - resource.data.games <= 1
+        && request.resource.data.rating - resource.data.rating <= 50
+        && resource.data.rating - request.resource.data.rating <= 50;
+
+      allow delete: if request.auth != null && request.auth.uid == uid;
     }
   }
 }
 ```
 
-That means anyone signed in can see the leaderboard, and nobody can edit anyone
-else's rating but their own.
+That means anyone can see the leaderboard, nobody can edit anyone else's entry,
+new players start at 1200, and one save can add only one game and move a rating
+by at most 50 points.
+
+**This is already set up** for gambetchess.com, in the Firebase project
+`gambit-chess-927c9`; these steps are here in case you ever need to redo it.
 
 **5. Copy your settings in.** Gear icon → **Project settings** → scroll to
 **Your apps** → click **`</>`** → register → copy the values from the
