@@ -94,7 +94,7 @@ try { document.documentElement.dataset.skin = (JSON.parse(localStorage.getItem("
       <button class="btn sm" data-colour="b">Black</button>
       <button class="btn sm primary" data-colour="random">Random</button>
       <span class="tcsep"></span>
-      <span class="row" id="tcpick"></span>
+      <span class="row tcpick" id="tcpick"></span>
     </div>
     <div class="pickrow" id="aipick">
       <div class="botgrid" id="botgrid"></div>
@@ -105,6 +105,12 @@ try { document.documentElement.dataset.skin = (JSON.parse(localStorage.getItem("
         <button class="btn sm primary" data-colour="random">Random</button>
         <span class="hint">Ratings are rough guides.</span>
       </div>
+      <div class="row tcpick" style="gap:8px;flex-wrap:wrap;align-items:center"></div>
+    </div>
+    <div class="row pickrow" id="localpick">
+      <span class="row tcpick" style="gap:8px;flex-wrap:wrap;align-items:center"></span>
+      <span class="tcsep"></span>
+      <button class="btn sm primary" id="localstart">Start game</button>
     </div>
 
     <div class="grid3" style="grid-template-columns:1fr 1fr 1.3fr;margin-top:16px;align-items:start">

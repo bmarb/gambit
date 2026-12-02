@@ -106,11 +106,14 @@ function botReact(before, m, st) {
 function undoMove() {
   if (G.mode === 'online') { toast('Moves cannot be taken back in an online game'); return; }
   if (!G.moves.length) return;
+  if (G.over && G.over.reason === 'time') { toast('Out of time — start a new game'); return; }
   const back = (G.mode === 'ai' && G.hist.length > 2 && live().turn === G.myColor) ? 2 : 1;
   for (let k = 0; k < back && G.moves.length; k++) {
     G.hist.pop(); G.moves.pop(); G.sans.pop(); G.keys.pop();
   }
   G.over = null; G.sel = -1; G.legal = []; G.view = -1;
+  /* the clocks keep the time already used; whoever is to move now is on the clock */
+  if (G.clk) { const c = clockStop(G.clk); c.since = Date.now(); c.run = live().turn; G.clk = c; }
   closeOverlays();
   blip('ui');
   buildBoard(); render(null, true);
@@ -772,17 +775,26 @@ function leaveGame() {
 }
 
 /* ---------------- local / computer games ---------------- */
+/* Sets up the chosen clock for a computer or two-player game. White's
+   clock starts at once, as in a real game. */
+function startOfflineClock() {
+  const tc = TIME_CONTROLS[cfg.tc];
+  G.tc = tc && tc.base ? { base: tc.base, inc: tc.inc, key: cfg.tc } : null;
+  G.clk = G.tc ? startClock(G.tc) : null;
+  flagClaimed = false;
+}
 function startLocal() {
   leaveGame();
   G.mode = 'local'; G.myColor = 'w'; G.flipped = false;
-  resetGame(); showView('game'); buildBoard(); render(null, true);
+  resetGame(); startOfflineClock();
+  showView('game'); buildBoard(); render(null, true);
 }
 function startAI(colour) {
   leaveGame();
   G.mode = 'ai';
   G.myColor = colour === 'random' ? (Math.random() < 0.5 ? 'w' : 'b') : colour;
   G.flipped = G.myColor === 'b';
-  resetGame(); G.botEndSaid = false;
+  resetGame(); G.botEndSaid = false; startOfflineClock();
   showView('game'); buildBoard(); render(null, true);
   botQuiet();
   setTimeout(() => { if (G.mode === 'ai' && G.moves.length <= 1) botSay('greet', true); }, 350);

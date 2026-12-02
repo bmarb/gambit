@@ -590,25 +590,28 @@ function selectMode(which) {
   });
   $('#onlinepick').style.display = which === 'online' ? 'flex' : 'none';
   $('#aipick').style.display = which === 'ai' ? 'flex' : 'none';
+  $('#localpick').style.display = which === 'local' ? 'flex' : 'none';
   if (which) {
-    const row = $(which === 'online' ? '#onlinepick' : '#aipick');
+    renderTimeControls();
+    const row = $('#' + which + 'pick');
     try { row.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) {}
   }
 }
+/* One clock choice, shared by online, computer and two-player games. */
 function renderTimeControls() {
-  const box = $('#tcpick');
-  if (!box) return;
-  box.innerHTML = '';
-  const lab = document.createElement('span');
-  lab.className = 'muted tiny';
-  lab.textContent = 'Clock:';
-  box.appendChild(lab);
-  Object.keys(TIME_CONTROLS).forEach(k => {
-    const b = document.createElement('button');
-    b.className = 'btn sm' + (cfg.tc === k ? ' primary' : '');
-    b.textContent = TIME_CONTROLS[k].label;
-    b.onclick = () => { cfg.tc = k; saveCfg(); renderTimeControls(); renderHome(); blip('ui'); };
-    box.appendChild(b);
+  $$('.tcpick').forEach(box => {
+    box.innerHTML = '';
+    const lab = document.createElement('span');
+    lab.className = 'muted tiny';
+    lab.textContent = 'Clock:';
+    box.appendChild(lab);
+    Object.keys(TIME_CONTROLS).forEach(k => {
+      const b = document.createElement('button');
+      b.className = 'btn sm' + (cfg.tc === k ? ' primary' : '');
+      b.textContent = TIME_CONTROLS[k].label;
+      b.onclick = () => { cfg.tc = k; saveCfg(); renderTimeControls(); renderHome(); blip('ui'); };
+      box.appendChild(b);
+    });
   });
 }
 
@@ -619,6 +622,7 @@ function clearModes() {
   });
   $('#onlinepick').style.display = 'none';
   $('#aipick').style.display = 'none';
+  $('#localpick').style.display = 'none';
 }
 
 function wire() {
@@ -633,7 +637,8 @@ function wire() {
   $('#m-ai').onclick = () => { blip('ui'); renderBotGrid(); selectMode('ai'); };
   $$('#aipick [data-colour]').forEach(b =>
     b.onclick = () => { clearModes(); startAI(b.dataset.colour); });
-  $('#m-local').onclick = () => { clearModes(); startLocal(); };
+  $('#m-local').onclick = () => { blip('ui'); selectMode('local'); };
+  $('#localstart').onclick = () => { clearModes(); startLocal(); };
 
   $('#createbtn').onclick = () => { blip('ui'); clearModes(); createOnlineGame('random'); };
   $('#createopts').onclick = () => { blip('ui'); selectMode('online'); renderTimeControls(); };
