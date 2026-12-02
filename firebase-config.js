@@ -7,7 +7,7 @@
    --------------------------------------------------------------- */
 window.FIREBASE_CONFIG = {
   apiKey:            "AIzaSyD_yw1BVXq9wKW4XtTTSAsdpEzkPg_nUa4",
-  authDomain:        "gambit-chess-927c9.firebaseapp.com",
+  authDomain:        "gambetchess.com",   /* sign-in runs on our own address; see __/auth */
   projectId:         "gambit-chess-927c9",
   storageBucket:     "gambit-chess-927c9.firebasestorage.app",
   messagingSenderId: "820548748633",
